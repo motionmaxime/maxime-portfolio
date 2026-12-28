@@ -1,1592 +1,1271 @@
-/**
- * ============================================================
- * 1. UTILS & GLOBALS
- * ============================================================
- */
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-
-document.documentElement.style.scrollBehavior = 'auto';
-document.documentElement.style.scrollSnapType = 'none';
-document.body.style.scrollSnapType = 'none';
-window.scrollTo(0, 0);
-
-window.addEventListener('load', () => {
-    setTimeout(() => {
-        window.scrollTo(0, 0);
-        document.documentElement.style.scrollBehavior = '';
-        document.documentElement.style.scrollSnapType = '';
-        document.body.style.scrollSnapType = '';
-    }, 50);
+/* ============================================================
+   SCRIPT.JS : comportements communs, sans librairie externe.
+   ============================================================ */
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const root = document.documentElement;
+/* Tablette et téléphone : même condition que dans theme.css et style.css.
+   Rien au survol, pas de curseur, et seule la boucle du showreel se lance toute seule. */
+const compactScreen = matchMedia("(max-width: 1024px), (hover: none)");
+const compact = compactScreen.matches;
+const hasMouse = !compact && matchMedia("(hover: hover) and (pointer: fine)").matches;
+// Fenêtre agrandie ou réduite au-delà de la limite : la page se recharge au même endroit
+let settling;
+compactScreen.addEventListener("change", () => {
+  clearTimeout(settling);                        // changement passager (impression, capture d'écran) : on ne fait rien
+  settling = setTimeout(() => { if (compactScreen.matches !== compact && !matchMedia("print").matches) location.reload(); }, 300);
 });
+const saveData = Boolean(navigator.connection?.saveData);     // le visiteur limite ses données
+/* Page préparée en arrière-plan (survol d'un lien) : les animations attendent qu'elle soit affichée */
+const displayed = document.prerendering ? new Promise((resolve) => document.addEventListener("prerenderingchange", resolve, { once: true })) : Promise.resolve();
 
-window.scrollToVideo = (index) => {
-    const video = document.querySelectorAll('.video-item')[index];
-    if (video) video.scrollIntoView({ behavior: 'smooth', block: 'center' });
-};
-
-window.copierEmail = (email) => {
-    navigator.clipboard.writeText(email)
-        .then(() => alert("Email copié : " + email))
-        .catch(err => console.error('Erreur copie :', err));
-};
-
-/**
- * ============================================================
- * 2. MAIN APPLICATION
- * ============================================================
- */
-const App = {
-    state: {
-        isMobile: window.innerWidth <= CONFIG.MOBILE_BREAKPOINT,
-        ticking: false
-    },
-    scrollHandlers: [],
-    resizeHandlers: [],
-
-    init() {
-        this.cacheDOM();
-        this.bindEvents();
-
-        window.onpageshow = (event) => {
-    if (event.persisted) {
-        console.log("♻️ Retour arrière avec animation.");
-        
-        const el = document.querySelector('.page-transition');
-        
-        if (el) {
-            el.style.transition = 'none';
-            el.style.transform = 'translateY(0)'; 
-            el.style.opacity = '1';
-            
-            void el.offsetWidth;
-            requestAnimationFrame(() => {
-                setTimeout(() => {
-                    el.style.transition = 'transform 0.6s cubic-bezier(0.83, 0, 0.17, 1)';
-                    el.style.transform = 'translateY(100%)'; 
-                }, 50); 
-            });
-        }
-        document.body.classList.remove('is-loading');
-        gsap.set('.intro-about', { display: "flex", opacity: 1, filter: "blur(0px)", y: 0, overwrite: true });
-        const btn = document.querySelector('.hero-btn');
-        if(btn) {
-            btn.classList.add('is-visible');
-            gsap.set(btn, { opacity: 1, filter: "blur(0px)", y: 0, overwrite: true });
-        }
+/* --- Titres ajustés à la largeur de leurs colonnes ----------- */
+function fitTitles() {
+  $$("[data-fit]").forEach((title) => {
+    title.style.fontSize = "";
+    if (getComputedStyle(title).whiteSpace !== "nowrap") return;   // mobile : retour à la ligne
+    const box = title.dataset.fit ? title.closest(".section") : title.parentElement;
+    const style = getComputedStyle(box);
+    const width = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    // data-fit="texte" : prend la taille qu'aurait ce texte, sans l'afficher
+    let sample = title;
+    if (title.dataset.fit) {
+      sample = title.cloneNode(false);
+      sample.removeAttribute("data-reveal");
+      sample.textContent = title.dataset.fit;
+      sample.style.cssText = "position: absolute; visibility: hidden";
+      title.after(sample);
     }
-};
-        const hasSeenIntro = sessionStorage.getItem('introPlayed') === 'true';
-
-    if (hasSeenIntro) {
-        // CAS 1 : DÉJÀ VU (Refresh) -> On lance juste Texte + Bouton
-        console.log("⏩ Intro déjà vue : Animation rapide.");
-        this.modules.quickHeroReveal(); 
-    } 
-    else {
-        // CAS 2 : PREMIÈRE FOIS -> On lance tout (Flash + Tunnel + Texte)
-        console.log("🎬 Première visite : Séquence complète.");
-        this.modules.introSequence();
-    }
-        
-        // --- MODULES ESSENTIELS (TOUS LES APPAREILS) ---
-        this.modules.darkMode();
-        this.modules.pageTransitions();
-        this.modules.customPlayer();
-        this.modules.modal();
-        this.modules.form();
-        this.modules.copyright();
-        this.modules.desktopVideos();
-        this.modules.heroReelTakeover();
-        
-        // --- MODULES D'ANIMATION (DESKTOP SEULEMENT) ---
-        if (!this.state.isMobile) {
-            this.modules.textAnimation();
-            this.modules.cursor();
-            this.modules.hoverPreview();
-            this.modules.scrollReveal();
-            this.modules.summaryIndicators();
-            this.modules.contactAnimation();
-            this.modules.magneticButton();
-            
-            // Handlers Scroll (Desktop uniquement)
-            this.scrollHandlers.push(this.modules.parallax);
-            this.scrollHandlers.push(this.modules.scrollZoom);
-            this.scrollHandlers.push(this.modules.genericZoomOut);
-        }
-        
-        // Handlers redimensionnement
-        this.resizeHandlers.push(() => {
-            this.state.isMobile = window.innerWidth <= CONFIG.MOBILE_BREAKPOINT;
-        });
-
-        this.handleScroll(); 
-    },
-
-    cacheDOM() {
-        this.dom = {
-            root: document.documentElement,
-            transitionEl: document.querySelector('.page-transition')
-        };
-    },
-
-    bindEvents() {
-        window.addEventListener('scroll', () => {
-            if (!this.state.ticking) {
-                window.requestAnimationFrame(() => this.handleScroll());
-                this.state.ticking = true;
-            }
-        }, { passive: true });
-
-        // Debounce resize pour éviter les calculs répétés
-        let resizeTimeout;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(() => {
-                this.resizeHandlers.forEach(h => h());
-            }, 150);
-        }, { passive: true });
-    },
-
-    handleScroll() {
-        this.scrollHandlers.forEach(h => h());
-        this.state.ticking = false;
-    },
-
-    modules: {
-                /* ------------------------------------------------------------------
-         * MAGNETIC BUTTON — 100% Indépendant et Robuste
-         * ------------------------------------------------------------------ */
-        magneticButton() {
-            if (App.state.isMobile) return;
-            const magnet = document.querySelector('.hero-btn');
-            
-            // Sécurité : on vérifie que le bouton ET GSAP sont là
-            if (!magnet || typeof gsap === 'undefined') return;
-
-            const triggerDistance = 400; // Distance de détection
-            const maxMovement = 30;      // Force de l'aimant
-
-            // On écoute le mouvement de la souris directement ici
-            window.addEventListener('mousemove', (e) => {
-                // requestAnimationFrame garantit une fluidité à 60fps sans lag
-                requestAnimationFrame(() => {
-                    try {
-                        const currentX = gsap.getProperty(magnet, "x") || 0;
-                        const currentY = gsap.getProperty(magnet, "y") || 0;
-
-                        const bounding = magnet.getBoundingClientRect();
-
-                        const centerX = (bounding.left - currentX) + (bounding.width / 2);
-                        const centerY = (bounding.top - currentY) + (bounding.height / 2);
-
-                        const distX = e.clientX - centerX;
-                        const distY = e.clientY - centerY;
-                        const distance = Math.sqrt(distX * distX + distY * distY);
-
-                        if (distance < triggerDistance) {
-                            const moveX = (distX / triggerDistance) * maxMovement;
-                            const moveY = (distY / triggerDistance) * maxMovement;
-                            gsap.to(magnet, { x: moveX, y: moveY, duration: 0.4, ease: "power2.out", overwrite: "auto" });
-                        } else {
-                            gsap.to(magnet, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
-                        }
-                    } catch (err) {
-                        console.error('Magnetic button error:', err);
-                    }
-                });
-            }, { passive: true }); // Optimisation des performances
-        },
-        // ------------------------------------------------------------
-        // 1. INTRO SEQUENCE (OPTIMISÉE POUR STATIQUE + SEAMLESS)
-        // ------------------------------------------------------------
-        introSequence() {
-            sessionStorage.setItem('introPlayed', 'true');
-
-            const tunnel = document.getElementById('hyperspace-tunnel');
-            const targetCard = document.querySelector('.video1 .video-item'); 
-            const videoWrapper = document.querySelector('.videos-wrapper');
-            const skipBtn = document.getElementById('skip-intro-btn');
-
-            const firstVideo = document.querySelector('.video1 video');
-            if(firstVideo) {
-                firstVideo.pause();
-                firstVideo.currentTime = 0;
-            }
-
-            if (!tunnel || !targetCard || !videoWrapper || typeof gsap === 'undefined') {
-                if (this.headerAnimation) this.headerAnimation();
-                document.body.classList.remove('is-loading');
-                if(videoWrapper) gsap.set(videoWrapper, { autoAlpha: 1 });
-                if(skipBtn) skipBtn.style.display = 'none';
-                return;
-            }
-
-            if (skipBtn) skipBtn.style.display = 'block';
-            document.body.classList.add('is-loading'); 
-            
-            const header = document.querySelector('header');
-            if(header) gsap.set(header, { autoAlpha: 0 }); 
-            gsap.set(videoWrapper, { autoAlpha: 0 });
-
-            // --- PRÉPARATION DU TEXTE AVEC CONSERVATION DE LA CLASSE ---
-            const aboutTxt = document.querySelector('.about-txt');
-            let wordSpans = []; 
-
-            if (aboutTxt && !aboutTxt.classList.contains('split-done')) {
-                const textContent = aboutTxt.textContent.trim().replace(/\s+/g, ' ');
-                aboutTxt.innerHTML = ''; 
-                aboutTxt.style.opacity = 1; 
-                
-              const words = textContent.split(' ');
-
-words.forEach((word, index) => {
-    const span = document.createElement('span');
-    
-    // Si le mot fait partie des 4 premiers ("Explain", "less.", "Convert", "more.")
-    if (index < 4) {
-        span.className = 'text-accent';
-    }
-    
-    span.textContent = word;
-    span.style.opacity = '0'; 
-    span.style.display = 'inline-block';
-    
-    aboutTxt.appendChild(span);
-    wordSpans.push(span);
-
-    if (index < words.length - 1) {
-        aboutTxt.appendChild(document.createTextNode(' '));
-    }
-});
-                aboutTxt.classList.add('split-done');
-            } else if (aboutTxt) {
-                wordSpans = Array.from(aboutTxt.querySelectorAll('span')).filter(el => !el.classList.contains('text-accent'));
-                gsap.set(wordSpans, { opacity: 0, display: 'inline-block' });
-            }
-
-            const mainButton = document.querySelector('.hero-btn');
-            if(mainButton) mainButton.classList.remove('is-visible'); 
-
-            // --- IMAGES EN DUR (STATIQUE) ---
-            const myImages = [
-                "./project/parfum/drone.webp", "./project/insta/ui.webp", "./project/me-in-motion/thumbnail.webp",
-                "./project/parfum/drone.webp", "./project/parfum/tear.webp", "./project/training-lab/thumbnail.webp",
-                "./project/parfum/drone.webp", "./project/insta/ui.webp", "./project/me-in-motion/thumbnail.webp",
-                "./project/parfum/drone.webp", "./project/parfum/tear.webp", "./project/skool/head-guy.webp"
-            ];
-
-            tunnel.innerHTML = '';
-            const flashElements = [];
-            const totalFlashs = 12;
-
-            for (let i = 0; i < totalFlashs; i++) {
-                const url = myImages[i % myImages.length];
-                const img = document.createElement('img');
-                img.src = url; img.classList.add('flash-img');
-                Object.assign(img.style, {
-                    display: 'none', zIndex: '20', transform: 'scale(1)',
-                    width: '100vw', height: '100vh', left: 0, top: 0,
-                    filter: 'brightness(1)', boxShadow: '0 0px 50px rgba(0, 0, 0, 0.419)'
-                });
-                tunnel.appendChild(img); flashElements.push(img);
-            }
-
-            const tl = gsap.timeline({
-                onComplete: () => {
-                    document.body.classList.remove('is-loading');
-                    if(typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-                    tunnel.style.pointerEvents = "none";
-                    if (skipBtn) skipBtn.style.display = 'none';
-                }
-            });
-
-            // GESTION DU SKIP
-            if (skipBtn) {
-                skipBtn.addEventListener('click', () => {
-                    tl.kill();
-                    gsap.set(tunnel, { display: 'none' });
-                    gsap.set(['.intro-name', '.intro-job', skipBtn], { display: 'none' });
-                    document.body.classList.remove('is-loading');
-                    gsap.set(videoWrapper, { autoAlpha: 1 });
-                    gsap.set(targetCard, { boxShadow: '0 0px 50px rgba(0, 0, 0, 0.419)' });
-                    const work = document.querySelector('#work');
-                    if (work) work.style.pointerEvents = "auto";
-                    const overlay = document.getElementById('intro-overlay');
-                    if (overlay) { overlay.classList.add('is-scrollable'); App.modules.heroScrollParallax(); }
-                    App.modules.quickHeroReveal();
-                });
-            }
-
-            tl.to('.intro-name', { display: "block", opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: "power2.out" })
-              .to('.intro-name', { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.4, ease: "power2.in", display: "none" }, "+=0.2")
-              .to('.intro-job', { display: "block", opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: "power2.out" })
-              .to('.intro-job', { opacity: 0, filter: 'blur(10px)', y: -10, duration: 0.4, ease: "power2.in", display: "none" }, "+=0.2");
-
-            tl.addLabel("flashSequence");
-            let accumulatedTime = 0;
-
-            if(flashElements.length > 0) {
-                const startDur = 0.12; const endDur = 0.06;
-                for (let i = 0; i < flashElements.length - 1; i++) {
-                    const img = flashElements[i];
-                    const progress = i / (flashElements.length - 2); 
-                    const currentImgDuration = startDur + (endDur - startDur) * progress;
-                    const startTimeStr = "flashSequence+=" + accumulatedTime;
-                    tl.set(img, { display: "block", scale: 1.15 }, startTimeStr);
-                    tl.to(img, { scale: 1, duration: currentImgDuration, ease: "power2.out" }, startTimeStr);
-                    accumulatedTime += currentImgDuration;
-                    tl.set(img, { display: "none" }, "flashSequence+=" + accumulatedTime);
-                }
-            }
-
-            const lastImg = flashElements[flashElements.length - 1];
-            const finalStartTime = "flashSequence+=" + accumulatedTime;
-
-            tl.set(lastImg, { display: "block", scale: 1.1, zIndex: 40 }, finalStartTime);
-            
-            if (skipBtn) {
-                tl.to(skipBtn, { opacity: 0, duration: 0.3, onComplete: () => skipBtn.style.display = 'none' }, finalStartTime);
-            }
-
-            tl.set('.intro-about', { display: "flex", opacity: 1, filter: 'blur(0px)', y: 0 }, finalStartTime + "+=1.5");
-
-            if (wordSpans.length > 0) {
-                tl.fromTo(wordSpans, 
-                    { opacity: 0, filter: 'blur(10px)', y: 15, scale: 1.05 },
-                    { 
-                        opacity: 1, filter: 'blur(0px)', y: 0, scale: 1,
-                        stagger: 0.05, duration: 0.8, ease: "power2.out",
-                        onComplete: () => { gsap.set(wordSpans, { clearProps: "display,transform,filter" }); }
-                    }, 
-                    "<" 
-                );
-            }
-
-            const secondaryElementsStart = "<+=0.4";
-
-            if (mainButton) { tl.add(() => { mainButton.classList.add('is-visible'); }, secondaryElementsStart); }
-
-            tl.fromTo('.location-clock', 
-                { opacity: 0, y: 20, filter: 'blur(5px)' },
-                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: "power2.out" },
-                secondaryElementsStart 
-            );
-
-            // --- LE FIX DU SEAMLESS ---
-            tl.add(() => {
-                if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh(true); 
-                const rect = targetCard.getBoundingClientRect();
-                gsap.set(targetCard, { boxShadow: 'none' }); 
-                
-                gsap.to(lastImg, {
-                    top: rect.top, left: rect.left, width: rect.width, height: rect.height,
-                    scale: 1, filter: "brightness(1)", duration: 1.5, ease: "expo.out",
-                    onComplete: () => {
-                        gsap.set(videoWrapper, { autoAlpha: 1 });
-                        document.body.classList.remove('is-loading');
-                        const overlay = document.getElementById('intro-overlay');
-                        if(overlay) { overlay.classList.add('is-scrollable'); App.modules.heroScrollParallax(); }
-                        const vid = targetCard.querySelector('video');
-                        if(vid) { vid.currentTime = 0; vid.pause(); }
-
-                        gsap.set(targetCard, { boxShadow: '0 0px 50px rgba(0, 0, 0, 0.419)' });
-                        gsap.set(lastImg, { boxShadow: 'none' });
-
-                        gsap.to(lastImg, { 
-                            opacity: 0, duration: 0.5, ease: "power2.inOut",
-                            onComplete: () => { gsap.set(lastImg, { display: "none" }); }
-                        });
-                        const work = document.querySelector('#work');
-                        if (work) work.style.pointerEvents = "auto";
-                    }
-                });
-            }, finalStartTime); 
-
-            tl.call(() => { if (App.modules.headerAnimation) App.modules.headerAnimation(); }, null, "-=0.5");
-        },
-
-        quickHeroReveal() {
-            const videoWrapper = document.querySelector('.videos-wrapper');
-            const targetCard = document.querySelector('.video1 .video-item');
-
-            if(videoWrapper && typeof gsap !== 'undefined') gsap.set(videoWrapper, { autoAlpha: 1 });
-            if (targetCard && typeof gsap !== 'undefined') gsap.set(targetCard, { boxShadow: '0 0px 50px rgba(0, 0, 0, 0.419)' });
-
-            document.body.classList.remove('is-loading');
-
-            // ... [début de quickHeroReveal]
-const aboutTxt = document.querySelector('.about-txt');
-let wordSpans = []; 
-
-if (aboutTxt && !aboutTxt.classList.contains('split-done')) {
-    const textContent = aboutTxt.textContent.trim().replace(/\s+/g, ' ');
-    aboutTxt.innerHTML = ''; 
-    aboutTxt.style.opacity = 1; 
-    
-    const words = textContent.split(' ');
-    words.forEach((word, index) => {
-        const span = document.createElement('span');
-        
-        // LA CORRECTION EST ICI : On cible les 4 premiers mots
-        if (index < 4) {
-            span.className = 'text-accent';
-        }
-        
-        // CORRECTION DE L'ESPACE : On ajoute un espace normal à la fin du mot
-        // et on ajoute une propriété CSS temporaire pour forcer le rendu de l'espace
-        span.textContent = word + (index < words.length - 1 ? ' ' : '');
-        span.style.opacity = '0'; 
-        span.style.display = 'inline-block';
-        span.style.whiteSpace = 'pre-wrap'; // Force le navigateur à respecter l'espace final
-        
-        aboutTxt.appendChild(span);
-        wordSpans.push(span);
-        
-        // On a supprimé le document.createTextNode(' ') qui causait le double espace
-    });
-    aboutTxt.classList.add('split-done');
-} else if (aboutTxt) {
-    wordSpans = Array.from(aboutTxt.querySelectorAll('span')).filter(el => !el.classList.contains('text-accent'));
-    if(typeof gsap !== 'undefined') gsap.set(wordSpans, { opacity: 0, display: 'inline-block' });
+    const range = document.createRange();
+    range.selectNodeContents(sample);
+    // 0.02em : blanc autour de la première et de la dernière lettre
+    title.style.fontSize = `${(size * width) / (range.getBoundingClientRect().width - size * 0.02)}px`;
+    if (sample !== title) sample.remove();
+  });
 }
-// ... [suite du code]
 
-            const mainButton = document.querySelector('.hero-btn');
-            if(mainButton) mainButton.classList.remove('is-visible');
+/* --- Image fixe d'une vidéo, tant que la vidéo n'est pas chargée */
+const posters = new WeakMap();
+function posterOf(video) {
+  if (!video.poster) return null;
+  if (!posters.has(video)) { const image = new Image(); image.src = video.poster; posters.set(video, image); }
+  const image = posters.get(video);
+  return image.complete && image.naturalWidth ? image : null;
+}
 
-            if (typeof gsap === 'undefined') return;
+/* --- Vidéos : une seule tourne, si elle couvre 30 % de l'écran  */
+let updateVideos = () => {};
+function initVideos() {
+  const videos = $$(compact ? ".hero__media video" : "video[data-src]");   // tablette, téléphone : le showreel seulement
+  const areas = new Map();                       // surface visible de chaque vidéo
+  const ambient = new Set(videos.filter((video) => "ambient" in video.dataset));   // petites boucles des études de cas
+  const share = parseFloat(getComputedStyle(root).getPropertyValue("--video-play")) || 0.3;
+  let hovered = null;
+  let current = null;
 
-            const tl = gsap.timeline({ delay: 0.1 }); 
+  // Bouton « Pause background videos » : n'apparaît qu'au clavier
+  const switcher = $("[data-still]");
+  let stopped = false;
+  const mark = () => switcher?.setAttribute("aria-pressed", stopped);
+  try { stopped = sessionStorage.getItem("still") === "true"; } catch { /* stockage bloqué */ }
+  mark();
+  if (!videos.length) switcher?.remove();
+  switcher?.addEventListener("click", () => {
+    stopped = !stopped;
+    try { sessionStorage.setItem("still", stopped); } catch { /* idem */ }
+    mark();
+    updateVideos();
+  });
 
-            tl.set('.intro-about', { display: "flex", opacity: 1, filter: 'blur(0px)', y: 0 });
-
-            if (wordSpans.length > 0) {
-                tl.fromTo(wordSpans, 
-                    { opacity: 0, filter: 'blur(10px)', y: 15, scale: 1.05 },
-                    { opacity: 1, filter: 'blur(0px)', y: 0, scale: 1, stagger: 0.05, duration: 0.8, ease: "power2.out", onComplete: () => { gsap.set(wordSpans, { clearProps: "display,transform,filter" }); }}
-                );
-            }
-
-            const secondaryStart = "<+=0.4";
-            
-            if (mainButton) tl.add(() => mainButton.classList.add('is-visible'), secondaryStart);
-            
-            tl.fromTo('.location-clock', 
-                { opacity: 0, y: 20, filter: 'blur(5px)' },
-                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: "power2.out" },
-                secondaryStart
-            );
-
-            tl.add(() => { if (App.modules.headerAnimation) App.modules.headerAnimation(); }, "-=0.5");
-            
-            const overlay = document.getElementById('intro-overlay');
-            if(overlay) {
-                overlay.classList.add('is-scrollable');
-                if (App.modules.heroScrollParallax) App.modules.heroScrollParallax();
-            }
-        },
-heroScrollParallax() {
-    // Si on est sur mobile, on évite souvent le parallax lourd pour les perfs
-    if (App.state.isMobile) return; 
-
-    // On sélectionne l'overlay
-    const overlay = document.querySelector('#intro-overlay');
-    
-    // On crée l'animation
-    gsap.to(overlay, {
-        yPercent: 60, // L'élément descend de 50% de sa hauteur pendant le scroll
-        ease: "none", // Pas d'accélération, mouvement linéaire lié au scroll
-        scrollTrigger: {
-            trigger: "#hero", // La zone de déclenchement
-            start: "top top", // Dès que le haut du hero est en haut de l'écran
-            end: "bottom top", // Jusqu'à ce que le bas du hero soit en haut
-            scrub: 0 // Le 0 rend l'effet instantané (sans latence "shampooing")
-            // scrub: 1 // Si tu veux un effet un peu "flottant/smooth"
-        }
+  const start = (video) => {
+    if (!video.src) video.src = video.dataset.src;
+    if (!reducedMotion.matches) video.play().catch(() => {});
+  };
+  updateVideos = () => {
+    const paused = stopped || Boolean($(".player")?.open || $(".header.is-open"));  // arrêt demandé, ou le lecteur est ouvert : la page se met en pause
+    let best = null;
+    const minimum = innerWidth * innerHeight * share;
+    areas.forEach((area, video) => {
+      // Sur téléphone, une vidéo 16:9 entière couvre moins de 30 % : on la lance si on la voit presque toute
+      const enough = area >= minimum || (compact && area >= video.offsetWidth * video.offsetHeight * 0.8);
+      if (!ambient.has(video) && enough && area > (areas.get(best) || 0)) best = video;
     });
-},
-        // ------------------------------------------------------------
-        // 2. HEADER ANIMATION
-        // ------------------------------------------------------------
-        headerAnimation() {
-            const header = document.querySelector('header');
-            const navbar = document.querySelector('.navbar');
-            const btn = document.querySelector('.contact-btn');
-            
-            if (!header || !navbar || !btn) return;
+    if (hovered) best = hovered;
+    if (paused) best = null;
+    if (current && current !== best) current.pause();
+    if (best && (current !== best || best.paused)) start(best);
+    current = best;
+    ambient.forEach((video) => { if (areas.get(video) > 0 && !paused) start(video); else video.pause(); });
+  };
 
-            // On s'assure que le header n'est pas visible avant l'animation
-            gsap.set(header, { autoAlpha: 0 });
-            
-            const logo = document.querySelector('.logo-text');
-            const toggle = document.querySelector('.light_dark');
-            const navLinks = navbar.querySelectorAll('.nav-link');
-            
-            // On prépare les éléments enfants
-            gsap.set([btn, ...navLinks, logo, toggle], { opacity: 0 });
-
-            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-            const btnIndex = Array.from(navbar.children).indexOf(btn);
-
-            // Puis l'animation du header qui le rend visible d'abord
-            tl.to(header, { autoAlpha: 1, duration: 0, ease: "power3.out" });
-
-            tl.fromTo(btn, 
-                { scale: 0, opacity: 0 }, 
-                { scale: 1, opacity: 1, duration: 1.2, ease: "elastic.out(1, 0.5)" }
-            );
-
-            navLinks.forEach(link => {
-                const linkIndex = Array.from(navbar.children).indexOf(link);
-                const startX = linkIndex < btnIndex ? 30 : -30;
-                tl.fromTo(link, 
-                    { x: startX, opacity: 0 }, 
-                    { x: 0, opacity: 1, duration: 0.8 }, 
-                    "-=1"
-                );
-            });
-
-            if(logo && toggle) {
-                tl.fromTo([logo, toggle], 
-                    { y: -20, opacity: 0 }, 
-                    { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, 
-                    "-=0.6"
-                );
-            }
-        },
-
-        // ------------------------------------------------------------
-        // 3. DARK MODE
-        // ------------------------------------------------------------        
-        darkMode() {
-            const btn = document.getElementById('toggleBtn');
-            const lottieContainer = document.getElementById('lottie-container');
-            const bgImg = document.querySelector('.bg-logo-container img');
-if (!btn || !lottieContainer || typeof lottie === 'undefined') return;
-            const saved = localStorage.getItem('theme');
-            const isInitialDark = saved === 'dark';
-            if (isInitialDark) document.documentElement.setAttribute('data-theme', 'dark');
-
-            const updateImage = (isDark) => {
-                if (bgImg) bgImg.src = isDark ? './img/logo-bg-2.webp' : './img/logo-bg.webp';
-            };
-            updateImage(isInitialDark);
-
-            const anim = lottie.loadAnimation({
-                container: lottieContainer,
-                renderer: 'svg',
-                loop: false,
-                autoplay: false,
-                path: './json/light&dark2.json'
-            });
-
-            anim.addEventListener('DOMLoaded', () => {
-                if (isInitialDark) anim.goToAndStop(anim.totalFrames - 1, true);
-                else anim.goToAndStop(0, true);
-            });
-
-            btn.addEventListener('click', () => {
-                const currentIsDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                const willBeDark = !currentIsDark;
-
-                try {
-                    anim.setSpeed(2);
-                    anim.setDirection(willBeDark ? 1 : -1);
-                    anim.play();
-                } catch (e) { console.warn('Lottie error:', e); }
-
-                if (willBeDark) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    localStorage.setItem('theme', 'dark');
-                } else {
-                    document.documentElement.removeAttribute('data-theme');
-                    localStorage.setItem('theme', 'light');
-                }
-                updateImage(willBeDark);
-            });
-        },
-
-        // ------------------------------------------------------------
-        // 4. TRANSITIONS & TEXTE
-        // ------------------------------------------------------------
-        pageTransitions() {
-            const el = document.querySelector('.page-transition');
-            if (!el) return;
-            setTimeout(() => {
-                el.style.setProperty('--bg-width', '50vw'); 
-                el.style.transform = 'translateY(100%)';
-            }, 50);
-
-            document.body.addEventListener('click', (e) => {
-                const anchor = e.target.closest('a');
-                if (!anchor) return;
-                const href = anchor.getAttribute('href');
-                const target = anchor.getAttribute('target');
-
-                if (!href || href.startsWith('#') || target === '_blank' || href.startsWith('mailto:') || href.startsWith('tel:') || anchor.classList.contains('no-transition') || (anchor.pathname === window.location.pathname && anchor.hash)) {
-                    return;
-                }
-
-                e.preventDefault();
-                el.style.transition = 'none';
-                el.style.setProperty('--bg-width', '50vw');
-                el.style.transform = 'translateY(-100%)';
-                void el.offsetWidth; 
-
-                el.style.transition = 'transform 0.6s cubic-bezier(0.83, 0, 0.17, 1), width 0.6s ease';
-                el.style.setProperty('--bg-width', '100vw');
-                el.style.transform = 'translateY(0)';
-
-                setTimeout(() => window.location.href = href, 600);
-            });
-        },
-
-        textAnimation() {
-            if (App.state.isMobile) return; // Désactivé sur mobile
-            const buttonsText = document.querySelectorAll('.btn-txt');
-            if (!buttonsText.length) return;
-
-            buttonsText.forEach(container => {
-                const text = container.textContent.trim();
-                container.innerHTML = '';
-                const createLine = (className) => {
-                    const div = document.createElement('div');
-                    div.classList.add(className);
-                    const fragment = document.createDocumentFragment();
-                    [...text].forEach((char, index) => {
-                        const span = document.createElement('span');
-                        span.textContent = char === ' ' ? '\u00A0' : char;
-                        span.style.transitionDelay = `${index * 0.015}s`;
-                        fragment.appendChild(span);
-                    });
-                    div.appendChild(fragment);
-                    return div;
-                };
-                container.appendChild(createLine('txt-original'));
-                container.appendChild(createLine('txt-hover'));
-            });
-        },
-
-        // ------------------------------------------------------------
-        // 5. SCROLL EFFECTS
-        // ------------------------------------------------------------
-        
-        parallax() {
-            const img = document.querySelector('.parallax-img');
-            const container = document.querySelector('#about');
-            if (!img || !container) return;
-
-            const rect = container.getBoundingClientRect();
-            if (rect.top < window.innerHeight && rect.bottom > 0) {
-                img.style.transform = `scale(${CONFIG.PARALLAX_SCALE}) translateY(${rect.top * CONFIG.PARALLAX_MULTIPLIER}px)`;
-            }
-        },
-
-        scrollZoom() {
-            const wrapper = document.querySelector('.videos-wrapper');
-            const mainContainer = document.getElementById('portfolio-container');
-            
-            if (!wrapper || (mainContainer?.classList.contains('view-grid'))) {
-                if (wrapper) wrapper.style.transform = 'scale(1)';
-                return;
-            }
-
-            const rect = wrapper.getBoundingClientRect();
-            const wh = window.innerHeight;
-            
-            // IMPORTANT : Ajuster cet offset en fonction de ton margin-top CSS sur #work
-            // Si margin-top: -25vh, alors offset = wh * 0.25
-            const offset = wh * 0.25; 
-            
-            let scale = 1;
-
-            if (rect.top > 0) {
-                const progress = 1 - (rect.top / wh);
-                scale = 0.9 + (Math.max(0, Math.min(1, progress)) * 0.1);
-            } 
-            
-            wrapper.style.transform = `scale(${scale})`;
-        },
-
-        genericZoomOut() {
-            document.querySelectorAll('.zoom-out').forEach(el => {
-                const rect = el.getBoundingClientRect();
-                const elCenter = rect.top + rect.height / 2;
-                const wh = window.innerHeight;
-                const center = wh / 2;
-                let scale = 1;
-
-                if (elCenter < center) {
-                    const dist = center - elCenter;
-                    const end = center + rect.height / 2;
-                    const progress = Math.min(Math.max(dist / end, 0), 1);
-                    scale = 1 - (progress * 0.15); 
-                }
-                el.style.transform = `scale(${scale})`;
-            });
-        },
-
-        // ------------------------------------------------------------
-        // 6. UI & VIDEO LOGIC
-        // ------------------------------------------------------------
-        cursor() {
-            if (App.state.isMobile) return; // Désactivé sur mobile/tablette
-            const customCursor = document.getElementById('custom-cursor');
-            const cursorIcon = document.querySelector('.cursor-icon');
-            if (!customCursor) return;
-
-            let mouse = { x: -100, y: -100 };
-            let pos = { x: -100, y: -100 };
-            let currentVideoNode = null;
-            
-            const updateCursor = e => { 
-                mouse.x = e.clientX; 
-                mouse.y = e.clientY; 
-            };
-
-            const animate = () => {
-                const dx = mouse.x - pos.x;
-                const dy = mouse.y - pos.y;
-                if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
-                    pos.x += dx * CONFIG.CURSOR_EASE;
-                    pos.y += dy * CONFIG.CURSOR_EASE;
-                    customCursor.style.left = `${pos.x}px`;
-                    customCursor.style.top = `${pos.y}px`;
-                }
-
-                const target = document.elementFromPoint(mouse.x, mouse.y)?.closest('.video1, .video2-3, .video4, .next-project-link');
-                
-                if (target) {
-                    if (target !== currentVideoNode) {
-                        currentVideoNode = target;
-                        customCursor.classList.add('visible');
-                        target.style.cursor = 'none';
-                        if (cursorIcon) {
-                            cursorIcon.classList.remove('anim-slot');
-                            void cursorIcon.offsetWidth;
-                            cursorIcon.classList.add('anim-slot');
-                        }
-                    }
-                } else if (currentVideoNode) {
-                    currentVideoNode.style.cursor = 'auto';
-                    currentVideoNode = null;
-                    customCursor.classList.remove('visible');
-                }
-                requestAnimationFrame(animate);
-            };
-
-            window.addEventListener('mousemove', updateCursor, { passive: true });
-            animate();
-        },
-
-        hoverPreview() {
-    if (App.state.isMobile) return;
-
-    const previewBox = document.getElementById('video-cursor-preview');
-    const previewVideo = previewBox?.querySelector('video');
-    const previewImg = previewBox?.querySelector('img');
-    const indicators = document.querySelectorAll('.indicator-click');
-
-    if (!previewBox || !previewVideo || !previewImg) return;
-
-    const movePreview = (e) => {
-        gsap.to(previewBox, {
-            left: e.clientX,
-            top: e.clientY,
-            duration: 0.1, 
-            ease: "power2.out",
-            overwrite: "auto"
-        });
-    };
-
-    indicators.forEach(ind => {
-        ind.addEventListener('mouseenter', (e) => {
-            // 1. D'ABORD : On place la boite sous la souris INSTANTANÉMENT
-            // Cela empêche qu'elle parte du bord de l'écran
-            gsap.set(previewBox, { left: e.clientX, top: e.clientY });
-
-            // 2. Ensuite on gère le contenu
-            const vidSrc = ind.dataset.video;
-            const posterSrc = ind.dataset.poster;
-            
-            if (vidSrc) {
-                if (posterSrc) previewImg.src = posterSrc;
-                
-                previewVideo.src = vidSrc;
-                previewVideo.classList.remove('is-playing');
-
-                // 3. On déclenche l'animation CSS (le pop)
-                // Le setTimeout(..., 10) est une sécurité pour que le navigateur 
-                // ait bien enregistré la position gsap.set avant d'afficher
-                requestAnimationFrame(() => {
-                    previewBox.classList.add('active');
-                });
-
-                window.addEventListener('mousemove', movePreview);
-
-                previewVideo.play().then(() => {
-                    previewVideo.classList.add('is-playing');
-                }).catch(() => {});
-            }
-        });
-
-        ind.addEventListener('mouseleave', () => {
-            previewBox.classList.remove('active');
-            previewVideo.pause();
-            previewVideo.currentTime = 0;
-            previewVideo.classList.remove('is-playing');
-            window.removeEventListener('mousemove', movePreview);
-        });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting, intersectionRect: { width, height } }) => {
+      areas.set(target, isIntersecting ? Math.round(width) * Math.round(height) : 0);
+      // Sortie de l'écran : elle montre de nouveau son image fixe, et repartira du début
+      if (!isIntersecting && target.currentTime > 0) { target.pause(); if (target.poster) target.load(); else target.currentTime = 0; }
     });
-},
+    updateVideos();
+  }, { threshold: Array.from({ length: 21 }, (_, index) => index / 20) });
+  videos.forEach((video) => observer.observe(video));
 
-                        desktopVideos() {
-            if (App.state.isMobile) return; // Désactivé sur mobile
+  // Un écran à l'avance : le début de la vidéo est déjà là quand elle arrive à l'écran
+  if (!compact && !saveData && !reducedMotion.matches) {
+    const near = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      near.unobserve(target);
+      if (target.src) return;
+      target.preload = "metadata";
+      target.src = target.dataset.src;
+    }), { rootMargin: "100% 0px" });
+    const watch = () => videos.forEach((video) => near.observe(video));
+    if (document.readyState === "complete") watch(); else addEventListener("load", watch, { once: true });   // la page d'abord
+  }
 
-            const wrapper = document.querySelector('.videos-wrapper');
-            if (!wrapper) return;
-
-            const videos = wrapper.querySelectorAll('video');
-            if (!videos.length) return;
-
-            // 1. GESTION DE LA LECTURE AU SCROLL/HOVER
-            const observer = new IntersectionObserver((entries) => {
-                const isGrid = wrapper.classList.contains('view-grid');
-                entries.forEach(entry => {
-                    if (!entry.target) return;
-                    if (!isGrid) {
-                        if (entry.isIntersecting) {
-                            entry.target.play().catch(() => {});
-                        } else {
-                            entry.target.pause();
-                            entry.target.load(); // <-- Modifié ici (remplace currentTime = 0)
-                        }
-                    } else {
-                        entry.target.pause();
-                    }
-                });
-            }, { threshold: 0.5 });
-
-            videos.forEach(v => {
-                observer.observe(v);
-                const article = v.closest('.video');
-                if (article) {
-                    article.addEventListener('mouseenter', () => {
-                        if (v && wrapper.classList.contains('view-grid')) {
-                            v.play().catch(() => {});
-                        }
-                    });
-                    article.addEventListener('mouseleave', () => {
-                        if (v && wrapper.classList.contains('view-grid')) {
-                            v.pause();
-                            v.load(); // <-- Modifié ici (remplace currentTime = 0)
-                        }
-                    });
-                }
-            });
-
-            // 2. GESTION DU BOUTON TOGGLE ET DE L'ANIMATION GSAP
-            const toggleBtns = document.querySelectorAll('.header-toggle-btn');
-
-            if (toggleBtns.length > 0 && typeof gsap !== 'undefined') {
-                let isAnimating = false;
-
-                const ANIM_DURATION = 0.8;
-                const EASING = "expo.inOut";
-
-                toggleBtns.forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.preventDefault();
-
-                        // Empêcher de spammer le bouton
-                        if (btn.classList.contains('active') || isAnimating) return;
-                        isAnimating = true;
-
-                        // Changer l'état visuel des boutons
-                        toggleBtns.forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-
-                        const mode = btn.dataset.view;
-                        const isGrid = mode === 'grid';
-
-                        try {
-                            const tl = gsap.timeline();
-                            const vh = window.innerHeight;
-
-                            // Étape 1 : Préparer le masque (clip-path)
-                            gsap.set(wrapper, { clipPath: `inset(0px 0px calc(100% - ${vh}px) 0px)` });
-
-                            // Étape 2 : Fermer le rideau vers le haut
-                            tl.to(wrapper, {
-                                clipPath: `inset(${vh}px 0px calc(100% - ${vh}px) 0px)`,
-                                duration: ANIM_DURATION,
-                                ease: EASING
-                            })
-                            // Étape 3 : Changement d'état (invisible pour l'utilisateur car masqué)
-                            .call(() => {
-                                wrapper.classList.toggle('view-grid', isGrid);
-                                wrapper.classList.toggle('view-fullscreen', !isGrid);
-
-                                if (isGrid) {
-                                    videos.forEach(v => {
-                                        if (v) { v.pause(); v.load(); } // <-- Modifié ici (remplace currentTime = 0)
-                                    });
-                                    gsap.set(wrapper, { clearProps: "transform" });
-                                } else {
-                                    window.dispatchEvent(new Event('scroll'));
-                                }
-
-                                window.scrollTo({ top: 0, behavior: 'instant' });
-                                if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-                            })
-                            // Étape 4 : Rouvrir le rideau avec le nouveau layout
-                            .call(() => {
-                                gsap.set(wrapper, { clipPath: "inset(0px 0px 100% 0px)" });
-
-                                gsap.to(wrapper, {
-                                    clipPath: `inset(0px 0px calc(100% - ${vh}px) 0px)`,
-                                    duration: ANIM_DURATION,
-                                    ease: EASING,
-                                    onComplete: () => {
-                                        gsap.set(wrapper, { clearProps: "clipPath" }); // Nettoyage final
-                                        isAnimating = false;
-                                    }
-                                });
-                            });
-                        } catch (err) {
-                            console.error('Toggle animation error:', err);
-                            isAnimating = false;
-                        }
-                    });
-                });
-            }
-        },
-
-        summaryIndicators() {
-            if (App.state.isMobile) return; // Désactivé sur mobile/tablette
-            const videos = document.querySelectorAll('.video1, .video2-3, .video4');
-            const inds = document.querySelectorAll('.indicator');
-            if (!videos.length || !inds.length) return;
-
-            const obs = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const idx = Array.from(videos).indexOf(entry.target);
-                        inds.forEach(i => i.classList.remove('active'));
-                        if (inds[idx]) inds[idx].classList.add('active');
-                    }
-                });
-            }, { threshold: 0.7 });
-            videos.forEach(v => obs.observe(v));
-        },
-
-        customPlayer() {
-            const TEMPLATE = `
-            <button class="center-play-btn" aria-label="Play Video"><svg width="60" height="60" viewBox="0 0 17 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.7902 5.99832L5.13021 0.458317C4.6075 0.156477 4.01421 -0.00164499 3.41061 1.29041e-05C2.807 0.0016708 2.21459 0.163049 1.69354 0.467756C1.17249 0.772464 0.741368 1.20964 0.443959 1.73489C0.14655 2.26014 -0.00654797 2.85475 0.000214711 3.45832V14.5783C0.000214711 15.4854 0.360535 16.3552 1.00191 16.9966C1.64328 17.638 2.51317 17.9983 3.42021 17.9983C4.02065 17.9973 4.6103 17.8387 5.13021 17.5383L14.7902 11.9983C15.3093 11.6979 15.7402 11.2663 16.0398 10.7468C16.3394 10.2272 16.4971 9.63804 16.4971 9.03832C16.4971 8.43859 16.3394 7.84941 16.0398 7.32988C15.7402 6.81035 15.3093 6.37873 14.7902 6.07832V5.99832Z" fill="#FFF3EC"/></svg></button>
-            <div class="custom-controls"><div class="left-pill"><button class="ctrl-btn play-pause-btn"><svg class="icon-play" width="10" height="10" viewBox="0 0 17 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.7902 5.99832L5.13021 0.458317C4.6075 0.156477 4.01421 -0.00164499 3.41061 1.29041e-05C2.807 0.0016708 2.21459 0.163049 1.69354 0.467756C1.17249 0.772464 0.741368 1.20964 0.443959 1.73489C0.14655 2.26014 -0.00654797 2.85475 0.000214711 3.45832V14.5783C0.000214711 15.4854 0.360535 16.3552 1.00191 16.9966C1.64328 17.638 2.51317 17.9983 3.42021 17.9983C4.02065 17.9973 4.6103 17.8387 5.13021 17.5383L14.7902 11.9983C15.3093 11.6979 15.7402 11.2663 16.0398 10.7468C16.3394 10.2272 16.4971 9.63804 16.4971 9.03832C16.4971 8.43859 16.3394 7.84941 16.0398 7.32988C15.7402 6.81035 15.3093 6.37873 14.7902 6.07832V5.99832Z" fill="#FFF3EC"/></svg><svg class="icon-pause hidden" width="10" height="10" viewBox="0 0 6 9" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.75 7.58333C1.75 7.73804 1.68854 7.88642 1.57915 7.99581C1.46975 8.10521 1.32138 8.16667 1.16667 8.16667H0.583333C0.428624 8.16667 0.280251 8.10521 0.170855 7.99581C0.0614583 7.88642 0 7.73804 0 7.58333V0.583333C0 0.428624 0.0614583 0.280251 0.170855 0.170855C0.280251 0.0614583 0.428624 0 0.583333 0H1.16667C1.32138 0 1.46975 0.0614583 1.57915 0.170855C1.68854 0.280251 1.75 0.428624 1.75 0.583333V7.58333ZM5.83333 7.58333C5.83333 7.73804 5.77188 7.88642 5.66248 7.99581C5.55308 8.10521 5.40471 8.16667 5.25 8.16667H4.66667C4.51196 8.16667 4.36358 8.10521 4.25419 7.99581C4.14479 7.88642 4.08333 7.73804 4.08333 7.58333V0.583333C4.08333 0.428624 4.14479 0.280251 4.25419 0.170855C4.36358 0.0614583 4.51196 0 4.66667 0H5.25C5.40471 0 5.55308 0.0614583 5.66248 0.170855C5.77188 0.280251 5.83333 0.428624 5.83333 0.583333V7.58333Z" fill="#FFF3EC"/></svg></button></div><div class="time-display">00:00</div><div class="progress-container"><div class="progress-filled"></div></div><div class="right-pill"><button class="ctrl-btn volume-btn"><svg width="10" height="10" viewBox="0 0 13 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path  d="M8.9 3.3123C9.6998 4.42357 9.6998 6.5761 8.9 7.68736M10.7 1.12477C13.0928 3.5048 13.1072 7.51048 10.7 9.87489M0.5 7.34923V3.64981C0.5 3.29105 0.7688 2.9998 1.1 2.9998H3.2516C3.331 2.9995 3.40952 2.98246 3.48242 2.9497C3.55533 2.91694 3.62111 2.86913 3.6758 2.80917L5.4758 0.691642C5.8538 0.281636 6.5 0.572265 6.5 1.15165V9.84801C6.5 10.4318 5.846 10.7199 5.4704 10.3018L3.6764 8.19612C3.62155 8.13445 3.55511 8.08519 3.4812 8.05143C3.40729 8.01767 3.3275 8.00012 3.2468 7.99986H1.1C0.7688 7.99986 0.5 7.70861 0.5 7.34923Z" stroke="#FFF3EC" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg></button><button class="ctrl-btn fs-btn"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.714286 6.42857C0.321429 6.42857 0 6.75 0 7.14286V9.28571C0 9.67857 0.321429 10 0.714286 10H2.85714C3.25 10 3.57143 9.67857 3.57143 9.28571C3.57143 8.89286 3.25 8.57143 2.85714 8.57143H1.42857V7.14286C1.42857 6.75 1.10714 6.42857 0.714286 6.42857ZM0.714286 3.57143C1.10714 3.57143 1.42857 3.25 1.42857 2.85714V1.42857H2.85714C3.25 1.42857 3.57143 1.10714 3.57143 0.714286C3.57143 0.321429 3.25 0 2.85714 0H0.714286C0.321429 0 0 0.321429 0 0.714286V2.85714C0 3.25 0.321429 3.57143 0.714286 3.57143ZM8.57143 8.57143H7.14286C6.75 8.57143 6.42857 8.89286 6.42857 9.28571C6.42857 9.67857 6.75 10 7.14286 10H9.28571C9.67857 10 10 9.67857 10 9.28571V7.14286C10 6.75 9.67857 6.42857 9.28571 6.42857C8.89286 6.42857 8.57143 6.75 8.57143 7.14286V8.57143ZM6.42857 0.714286C6.42857 1.10714 6.75 1.42857 7.14286 1.42857H8.57143V2.85714C8.57143 3.25 8.89286 3.57143 9.28571 3.57143C9.67857 3.57143 10 3.25 10 2.85714V0.714286C10 0.321429 9.67857 0 9.28571 0H7.14286C6.75 0 6.42857 0.321429 6.42857 0.714286Z" fill="#FFF3EC" linecap="round"/></svg></button></div></div>`;
-            
-            const players = document.querySelectorAll('.custom-player');
-            window.addEventListener('resize', () => {
-                if (App.state.isMobile !== (window.innerWidth <= 1024)) location.reload();
-            });
-
-            const format = s => {
-                const m = Math.floor(s / 60), sec = Math.floor(s % 60);
-                return `${m}:${sec.toString().padStart(2, '0')}`;
-            };
-
-            players.forEach(wrapper => {
-                const video = wrapper.querySelector('video');
-                if (!video) return;
-                const force = wrapper.classList.contains('force-custom-player');
-                if (!App.state.isMobile && !wrapper.closest('#modal') && !force) return;
-
-                wrapper.insertAdjacentHTML('beforeend', TEMPLATE);
-                
-                const els = {
-                    center: wrapper.querySelector('.center-play-btn'),
-                    ctrls: wrapper.querySelector('.custom-controls'),
-                    ppBtn: wrapper.querySelector('.play-pause-btn'),
-                    iPlay: wrapper.querySelector('.icon-play'),
-                    iPause: wrapper.querySelector('.icon-pause'),
-                    time: wrapper.querySelector('.time-display'),
-                    prog: wrapper.querySelector('.progress-container'),
-                    fill: wrapper.querySelector('.progress-filled'),
-                    vol: wrapper.querySelector('.volume-btn'),
-                    fs: wrapper.querySelector('.fs-btn')
-                };
-
-                let isDrag = false, timer = null;
-
-                const toggle = () => (video.paused || video.ended) ? video.play() : video.pause();
-                const resetTimer = () => {
-                    wrapper.classList.add('user-active');
-                    wrapper.style.cursor = 'default';
-                    els.ctrls.style.opacity = '1';
-                    els.ctrls.style.pointerEvents = 'auto';
-                    if (timer) clearTimeout(timer);
-                    if (!video.paused) timer = setTimeout(() => {
-                        if (!video.paused && !isDrag) {
-                            wrapper.classList.remove('user-active');
-                            wrapper.style.cursor = 'none';
-                            els.ctrls.style.opacity = '0';
-                            els.ctrls.style.pointerEvents = 'none';
-                        }
-                    }, 2000);
-                };
-
-                const updateState = () => {
-                    const paused = video.paused;
-                    wrapper.classList.toggle('playing', !paused);
-                    wrapper.classList.toggle('paused', paused);
-                    els.iPlay.classList.toggle('hidden', !paused);
-                    els.iPause.classList.toggle('hidden', paused);
-                    if (paused) {
-                        els.center.style.opacity = '1';
-                        els.center.style.pointerEvents = 'auto';
-                        resetTimer();
-                    } else {
-                        els.center.style.opacity = '0';
-                        els.center.style.pointerEvents = 'none';
-                        resetTimer();
-                    }
-                };
-
-                const scrub = (e) => {
-                    const rect = els.prog.getBoundingClientRect();
-                    const x = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
-                    const p = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
-                    els.fill.style.width = `${p * 100}%`;
-                    video.currentTime = p * video.duration;
-                    els.time.textContent = format(video.currentTime);
-                };
-
-                [els.center, els.ppBtn, video].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toggle(); }));
-                video.addEventListener('play', updateState);
-                video.addEventListener('pause', updateState);
-                video.addEventListener('timeupdate', () => {
-                    if (!isDrag) {
-                        els.fill.style.width = `${(video.currentTime / video.duration) * 100}%`;
-                        els.time.textContent = format(video.currentTime);
-                    }
-                });
-
-                const start = (e) => { isDrag = true; scrub(e); resetTimer(); if(e.type==='touchstart') e.preventDefault(); };
-                const end = () => { if(isDrag) { isDrag = false; if(!video.paused) resetTimer(); }};
-                
-                els.prog.addEventListener('mousedown', start);
-                els.prog.addEventListener('touchstart', start, {passive:false});
-                document.addEventListener('mousemove', e => isDrag && scrub(e));
-                document.addEventListener('touchmove', e => isDrag && scrub(e), {passive:false});
-                document.addEventListener('mouseup', end);
-                document.addEventListener('touchend', end);
-                
-                wrapper.addEventListener('mousemove', resetTimer);
-                wrapper.addEventListener('touchstart', () => video.paused ? resetTimer() : (wrapper.classList.contains('user-active') ? null : resetTimer()));
-                
-                els.vol.addEventListener('click', e => { e.stopPropagation(); video.muted = !video.muted; els.vol.style.opacity = video.muted ? '0.5' : '1'; });
-                
-                els.fs.addEventListener('click', async e => {
-                    e.stopPropagation();
-                    if(!document.fullscreenElement) {
-                        wrapper.requestFullscreen ? wrapper.requestFullscreen() : (video.webkitEnterFullscreen && video.webkitEnterFullscreen());
-                    } else document.exitFullscreen();
-                });
-
-                wrapper.classList.add('paused');
-                video.muted = false;
-                resetTimer();
-            });
-        },
-
-        modal() {
-            const modal = document.getElementById('modal');
-            const closeBtn = document.querySelector('.modal-close');
-            if (!modal) return;
-
-            const stop = () => { const v = modal.querySelector('video'); if (v) v.pause(); };
-            
-            document.querySelectorAll('a[href="#modal"]').forEach(btn => {
-                btn.addEventListener('click', () => setTimeout(() => {
-                    const v = modal.querySelector('video');
-                    if (v) { v.currentTime = 0; v.play().catch(console.error); }
-                }, 50));
-            });
-
-            const close = () => {
-                stop();
-                if (closeBtn && window.location.hash === '#modal') closeBtn.click();
-            };
-
-            if (closeBtn) closeBtn.addEventListener('click', stop);
-            modal.addEventListener('click', e => { if (e.target === modal) close(); });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.location.hash === '#modal') close(); });
-        },
-
-        form() {
-            const form = document.getElementById("contact-form");
-            if (!form) return;
-            form.addEventListener("submit", (e) => {
-                e.preventDefault();
-                const els = {
-                    t: document.getElementById("contact-title"),
-                    s: document.getElementById("success-message"),
-                    f: document.getElementById("footer"),
-                    b: form.querySelector(".btn-submit"),
-                    txt: form.querySelector(".btn-txt")
-                };
-                form.classList.add("hidden");
-                if (els.t) els.t.classList.add("hidden");
-                if (els.f) els.f.classList.add("hidden");
-                if (els.s) els.s.classList.remove("hidden");
-                if (els.b) els.b.disabled = true;
-                if (els.txt) els.txt.textContent = "Sending...";
-
-                fetch(form.action, {
-                    method: "POST",
-                    body: new FormData(form),
-                    headers: { "Accept": "application/json" }
-                }).then(res => { if (!res.ok) throw new Error(); })
-                .catch(() => {
-                    if (els.s) els.s.classList.add("hidden");
-                    form.classList.remove("hidden");
-                    if (els.t) els.t.classList.remove("hidden");
-                    if (els.f) els.f.classList.remove("hidden");
-                    if (els.b) els.b.disabled = false;
-                    if (els.txt) els.txt.textContent = "Send";
-                    alert("Une erreur est survenue.");
-                });
-            });
-        },
-     contactAnimation() {
-    // 1. SÉCURITÉ MOBILE : Si mobile, on ne fait RIEN. 
-    if (App.state.isMobile) return; 
-
-    const form = document.querySelector('.contact-form');
-    if (!form) return;
-
-    // Sélection des éléments
-    const inputs = form.querySelectorAll('.form-group input, .form-group textarea');
-    const footer = form.querySelector('.form-footer');
-
-    // 2. PRÉPARATION (Desktop seulement)
-    gsap.set([...inputs, footer], { 
-        opacity: 0,
-        filter: "blur(10px)",
-        x: -50, 
-        clipPath: "inset(0 100% 0 0)" 
+  // Page Work : la vidéo survolée passe en priorité
+  if (hasMouse) {
+    $$(".work").forEach((work) => {
+      work.addEventListener("pointerenter", () => { hovered = $("video", work); updateVideos(); });
+      work.addEventListener("pointerleave", () => { hovered = null; updateVideos(); });
     });
+  }
+}
 
-    // 3. ANIMATION
-    const tl = gsap.timeline({
-        scrollTrigger: {
-            trigger: ".form-wrapper",
-            start: "top 60%", 
-            toggleActions: "play none none reverse"
-        }
-    });
+/* --- Dernière vidéo : se range sur la grille au scroll -------
+   Le mouvement rattrape le scroll en douceur, et ne touche que transform et opacity. */
+function initLastVideo() {
+  const last = $(".project--last");
+  if (!last || compact || reducedMotion.matches) return;
+  const link = $(".project__link", last);
+  const shadow = $(".project__shadow", last);
+  const toc = $(".toc__inner");
+  const styles = getComputedStyle(root);
+  const distance = parseFloat(styles.getPropertyValue("--last-shrink")) || 0.5;
+  const speed = parseFloat(styles.getPropertyValue("--last-follow")) || 8;
+  let margin = 0;
+  let progress = 0;
+  let before = 0;
+  let running = false;
 
-    // Animation des Inputs (Swipe de Gauche à Droite)
-    tl.to(inputs, { 
-        clipPath: "inset(0 0% 0 0)", 
-        filter: "blur(0px)",
-        opacity: 1,
-        x: 0,
-        
-        duration: 1,
-        stagger: 0.2, 
-        ease: "power3.out" 
-    });
+  function frame(now) {
+    const target = Math.min(Math.max(-last.getBoundingClientRect().top / (innerHeight * distance), 0), 1);
+    progress += (target - progress) * (1 - Math.exp((-speed * Math.min(Math.max(now - before, 0), 50)) / 1000));
+    before = now;
+    if (Math.abs(target - progress) < 0.001) progress = target;
+    link.style.transform = `scale(${1 - (progress * 2 * margin) / last.offsetWidth})`;
+    shadow.style.opacity = progress;
+    toc.style.transform = `translate(${-progress * margin}px, var(--toc-shift))`;
+    running = progress !== target;
+    if (running) requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running) return;
+    running = true;
+    before = performance.now();
+    requestAnimationFrame(frame);
+  }
+  function measure() {
+    margin = parseFloat(getComputedStyle($(".hero")).paddingLeft);
+    start();
+  }
+  // Ne travaille que lorsque la dernière vidéo est proche de l'écran
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { addEventListener("scroll", start, { passive: true }); start(); }
+    else { removeEventListener("scroll", start); start(); }
+  }).observe(last);
+  addEventListener("resize", measure);
+  measure();
+}
 
-    // Animation du Footer
-    tl.to(footer, { 
-        clipPath: "inset(0 0% 0 0)",
-        opacity: 1, 
-        y: 0, 
-        x: 0,
-        filter: "blur(0px)", 
-        duration: 0.8, 
-        ease: "power2.out" 
-    }, "-=0.6");
-},
+/* --- Couleur du menu : crème ou bleu nuit selon l'image ou la vidéo derrière --- */
+function initTone() {
+  const items = $$("[data-tone]:not(video, img)");
+  const videos = $$("video[data-src], img[data-tone]");
+  if (!videos.length) return;
+  // Une seule petite copie de chaque vidéo suffit pour tous les textes posés dessus
+  const width = 32;
+  const height = 18;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const linear = Float32Array.from({ length: 256 }, (_, value) => ((value / 255 + 0.055) / 1.055) ** 2.4);
 
-        copyright() {
-            const s = document.getElementById("year");
-            if (s) s.innerText = new Date().getFullYear();
-        },
+  /* Lecture des vidéos dans un processus à part (Worker) : le défilement n'est jamais bloqué.
+     Navigateur trop ancien : lecture normale, plus bas. */
+  let worker = null;
+  let answer = null;
+  if ("VideoFrame" in window && "OffscreenCanvas" in window) {
+    try {
+      const code = `const c = new OffscreenCanvas(${width}, ${height}).getContext("2d", { willReadFrequently: true });
+        onmessage = ({ data }) => {
+          let pixels = null;
+          try { c.drawImage(data, 0, 0, ${width}, ${height}); pixels = c.getImageData(0, 0, ${width}, ${height}).data; } catch {}
+          data.close();
+          postMessage(pixels);
+        };`;
+      worker = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+      worker.onmessage = ({ data }) => answer?.(data);
+      worker.onerror = () => { worker = null; answer?.(null); };
+    } catch { worker = null; }
+  }
+  const read = (video) => new Promise((resolve) => {
+    const frame = new VideoFrame(video);
+    answer = resolve;
+    worker.postMessage(frame, [frame]);
+  });
 
-        // ------------------------------------------------------------
-        // SCROLL REVEAL (Adapté pour site statique avec SplitType)
-        // ------------------------------------------------------------
-        scrollReveal() {
-            // Sécurité 1 : Désactivé sur mobile
-            if (App.state.isMobile) return;
-            
-            // Sécurité 2 : On s'assure que GSAP et SplitType sont bien chargés
-            if (typeof gsap === 'undefined' || typeof SplitType === 'undefined') return;
-
-            const blurTargets = document.querySelectorAll('.blur-reveal');
-            const slideTargets = document.querySelectorAll('.reveal-text');
-
-            if (!blurTargets.length && !slideTargets.length) return;
-
-            try {
-                // 1. PRÉPARATION "SLIDE UP" (.reveal-text)
-                if (slideTargets.length > 0) {
-                    const splitSlide = new SplitType(slideTargets, { types: 'words', tagName: 'span' });
-
-                    splitSlide.words.forEach(word => {
-                        const wrapper = document.createElement('span');
-                        wrapper.style.display = 'inline-block';
-                        wrapper.style.overflow = 'hidden';
-                        wrapper.style.verticalAlign = 'top';
-
-                        word.parentNode.insertBefore(wrapper, word);
-                        wrapper.appendChild(word);
-                    });
-
-                    slideTargets.forEach(el => {
-                        try { gsap.set(el.querySelectorAll('.word'), { y: "110%" }); } catch (e) {}
-                        el.classList.add('gsap-ready');
-                    });
-                }
-
-                // 2. PRÉPARATION "BLUR" (.blur-reveal)
-                if (blurTargets.length > 0) {
-                    const splitBlur = new SplitType(blurTargets, { types: 'words', tagName: 'span' });
-                    
-                    blurTargets.forEach(el => {
-                        try { 
-                            gsap.set(el.querySelectorAll('.word'), { opacity: 0, filter: 'blur(10px)', y: 20, scale: 1.05 }); 
-                        } catch(e){}
-                        el.classList.add('gsap-ready');
-                    });
-                }
-
-                // ====================================================================
-                // 3. LE DÉCLENCHEUR (Intersection Observer natif)
-                // ====================================================================
-                const observerOptions = {
-                    root: null,
-                    // MODIFICATION ICI : -15% en bas force l'élément à bien entrer dans l'écran avant de s'animer
-                    rootMargin: '0px 0px -5% 0px', 
-                    threshold: 0.1 
-                };
-
-                const revealObserver = new IntersectionObserver((entries, observer) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            const el = entry.target;
-
-                            // Animation Slide Up
-                            if (el.classList.contains('reveal-text')) {
-                                try {
-                                    gsap.to(el.querySelectorAll('.word'), {
-                                        y: "0%",
-                                        duration: 0.85,
-                                        stagger: 0.03,
-                                        ease: "power3.out",
-                                        overwrite: "auto"
-                                    });
-                                } catch (e) {}
-                            }
-
-                            // Animation Blur
-                            if (el.classList.contains('blur-reveal')) {
-                                try {
-                                    gsap.to(el.querySelectorAll('.word'), {
-                                        opacity: 1, 
-                                        filter: 'blur(0px)', 
-                                        y: 0, 
-                                        scale: 1, 
-                                        duration: 0.8, 
-                                        stagger: 0.04, 
-                                        ease: "power2.out", 
-                                        overwrite: true
-                                    });
-                                } catch(e){}
-                            }
-
-                            // On arrête d'observer cet élément une fois animé
-                            observer.unobserve(el);
-                        }
-                    });
-                }, observerOptions);
-
-                // FIX DU REFRESH : On attend 150ms que la page soit bien remontée à zéro
-                // avant d'allumer le "radar" de l'Observer.
-                setTimeout(() => {
-                    slideTargets.forEach(el => revealObserver.observe(el));
-                    blurTargets.forEach(el => revealObserver.observe(el));
-                }, 150);
-
-            } catch (e) { console.error('Scroll reveal error:', e); }
-        },
-
-                heroReelTakeover() {
-            const playBtn = document.querySelector('.play-reel-trigger');
-            const introTxt = document.querySelector('.intro-txt');
-            const workSection = document.querySelector('#work');
-            const header = document.querySelector('header');
-
-            const navbar = document.querySelector('.navbar');
-            const navBtn = document.querySelector('.contact-btn');
-            const logo = document.querySelector('.logo-text');
-            const toggle = document.querySelector('.light_dark');
-            const navLinks = navbar ? Array.from(navbar.querySelectorAll('.nav-link')) : [];
-            const navbarChildren = navbar ? Array.from(navbar.children) : [];
-            const btnIndex = navbar && navBtn ? navbarChildren.indexOf(navBtn) : -1;
-            const linkEndX = navLinks.map(link => navbarChildren.indexOf(link) < btnIndex ? 30 : -30);
-
-            const reelBg = document.querySelector('.hero-reel-bg');
-            const reelVideo = document.querySelector('.hero-reel-video');
-            
-            // --- FIX STATIQUE : On cible .video1 au lieu de .zoom-in ---
-            const targetVideo = document.querySelector('.video1 .video-item');
-
-            const muteBtn = document.querySelector('.reel-mute-btn');
-            const closeBtn = document.querySelector('.reel-close-btn');
-
-            // Sécurité : On vérifie que TOUT est là, y compris GSAP
-            if (!playBtn || !reelBg || !reelVideo || !targetVideo || typeof gsap === 'undefined') return;
-
-            let isPlaying = false;
-            let openTl = null;
-
-            const closeReel = () => {
-                if (!isPlaying) return;
-                isPlaying = false;
-
-                window.removeEventListener('wheel', handleScrollClose);
-                window.removeEventListener('touchmove', handleScrollClose);
-
-                if (openTl) openTl.kill();
-
-                const rect = targetVideo.getBoundingClientRect();
-
-                reelBg.classList.remove('is-active'); 
-                try {
-                    const exitTl = gsap.timeline({
-                        defaults: { ease: "power3.inOut" },
-                        onComplete: () => {
-                            try { gsap.set([introTxt, workSection], { clearProps: "all" }); } catch (e) {}
-                            try { gsap.set(reelBg, { display: 'none' }); } catch (e) {}
-                            document.body.style.overflow = '';
-                            if (reelVideo) {
-                                reelVideo.pause();
-                                reelVideo.currentTime = 0;
-                            }
-                        }
-                    });
-
-                    if (muteBtn || closeBtn) {
-                        exitTl.to([muteBtn, closeBtn].filter(b => b), { opacity: 0, scale: 0.9, duration: 0.6 }, 0);
-                    }
-
-                    exitTl.to(reelVideo, {
-                        top: rect.top, left: rect.left,
-                        width: rect.width, height: rect.height,
-                        borderRadius: '10px', duration: 0.8
-                    }, 0.1);
-
-                    if (workSection) exitTl.to(workSection, { y: 0, duration: 0.8 }, 0.2);
-
-                   if (window.innerWidth > 768) {
-                        if (logo && toggle) exitTl.to([toggle, logo], { y: 0, opacity: 1, duration: 0.6 }, 0.3);
-                        if (navBtn) exitTl.to(navBtn, { scale: 1, opacity: 1, duration: 0.6 }, 0.3);
-
-                        navLinks.forEach(link => {
-                            exitTl.to(link, { x: 0, opacity: 1, duration: 0.6 }, 0.3);
-                        });
-                    }
-
-                    if (introTxt) exitTl.to(introTxt, { y: 0, opacity: 1, duration: 0.6 }, 0.3);
-                } catch (e) { console.error('Close reel error:', e); }
-            };
-
-            let startY = 0;
-            const handleScrollClose = (e) => {
-                const delta = e.type === 'wheel' ? e.deltaY : (startY - (e.touches ? e.touches[0].clientY : 0));
-                if (delta > 10) closeReel();
-            };
-
-            playBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (isPlaying) return;
-                isPlaying = true;
-
-                try {
-                    gsap.killTweensOf([header, navBtn, logo, toggle, ...navLinks, introTxt, workSection, reelVideo]);
-                } catch (e) {}
-                document.body.style.overflow = 'hidden';
-
-                const rect = targetVideo.getBoundingClientRect();
-
-                try {
-                    gsap.set(reelBg, { display: 'block' });
-                    } catch (e) {}
-                        setTimeout(() => reelBg.classList.add('is-active'), 10);
-
-                try {
-                    gsap.set(reelVideo, {
-                        top: rect.top, left: rect.left,
-                        width: rect.width, height: rect.height,
-                        borderRadius: '10px'
-                    });
-                } catch (e) {}
-
-                if (muteBtn) {
-                    try { gsap.set(muteBtn, { x: -100, autoAlpha: 0 }); } catch (e) {}
-                }
-                if (closeBtn) {
-                    try { gsap.set(closeBtn, { x: 100, autoAlpha: 0 }); } catch (e) {}
-                }
-
-                reelVideo.muted = true;
-                if (muteBtn) {
-                    const icnMuted = muteBtn.querySelector('.icon-muted');
-                    const icnUnmuted = muteBtn.querySelector('.icon-unmuted');
-                    const txtUnmute = muteBtn.querySelector('.reel-txt-unmute');
-                    const txtMute = muteBtn.querySelector('.reel-txt-mute');
-
-                    if (icnMuted) icnMuted.classList.remove('hidden');
-                    if (icnUnmuted) icnUnmuted.classList.add('hidden');
-                    if (txtUnmute) txtUnmute.classList.remove('hidden');
-                    if (txtMute) txtMute.classList.add('hidden');
-                }
-
-                try {
-                    openTl = gsap.timeline({
-                        defaults: { ease: "power3.inOut" },
-                        onComplete: () => {
-                            window.addEventListener('wheel', handleScrollClose, { passive: true });
-                            window.addEventListener('touchstart', e => startY = e.touches ? e.touches[0].clientY : 0, { passive: true });
-                            window.addEventListener('touchmove', handleScrollClose, { passive: true });
-                        }
-                    });
-
-                   if (window.innerWidth > 768) {
-                    if (logo && toggle) openTl.fromTo([toggle, logo], { y: 0, opacity: 1 }, { y: -20, opacity: 0, duration: 0.6 }, 0);
-                    if (navBtn) openTl.fromTo(navBtn, { scale: 1, opacity: 1 }, { scale: 0, opacity: 0, duration: 0.6 }, 0);
-
-                        navLinks.forEach((link, i) => {
-                            openTl.fromTo(link, { x: 0, opacity: 1 }, { x: linkEndX[i], opacity: 0, duration: 0.6 }, 0);
-                        });
-                    }
-                    if (introTxt) openTl.fromTo(introTxt, { y: 0, opacity: 1 }, { y: 50, opacity: 0, duration: 0.6 }, 0);
-
-                    openTl.to(reelVideo, {
-                        top: 0, left: 0, width: '100vw', height: '100vh',
-                        borderRadius: '0px', duration: 0.8
-                    }, 0.1);
-
-                    if (workSection) openTl.fromTo(workSection, { y: 0 }, { y: window.innerHeight, duration: 0.8 }, 0.4);
-
-                    if (muteBtn) openTl.to(muteBtn, { x: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.7);
-                    if (closeBtn) openTl.to(closeBtn, { x: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" }, 0.7);
-
-                    reelVideo.play().catch(() => {});
-                } catch (e) { console.error('Open reel error:', e); }
-            });
-
-            if (closeBtn) closeBtn.addEventListener('click', closeReel);
-
-            if (muteBtn) {
-                const icnMuted = muteBtn.querySelector('.icon-muted');
-                const icnUnmuted = muteBtn.querySelector('.icon-unmuted');
-                const txtUnmute = muteBtn.querySelector('.reel-txt-unmute');
-                const txtMute = muteBtn.querySelector('.reel-txt-mute');
-
-                muteBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (!reelVideo) return;
-                    reelVideo.muted = !reelVideo.muted;
-                    if (reelVideo.muted) {
-                        if (txtUnmute) txtUnmute.classList.remove('hidden');
-                        if (txtMute) txtMute.classList.add('hidden');
-                        if (icnMuted) icnMuted.classList.remove('hidden');
-                        if (icnUnmuted) icnUnmuted.classList.add('hidden');
-                    } else {
-                        if (txtUnmute) txtUnmute.classList.add('hidden');
-                        if (txtMute) txtMute.classList.remove('hidden');
-                        if (icnMuted) icnMuted.classList.add('hidden');
-                        if (icnUnmuted) icnUnmuted.classList.remove('hidden');
-                    }
-                });
-            }
-
-            reelVideo.addEventListener('click', () => {
-                if (!reelVideo) return;
-                if (reelVideo.paused) {
-                    reelVideo.play().catch(() => {});
-                } else {
-                    reelVideo.pause();
-                }
-            });
-        },
-        // ------------------------------------------------------------
-        // HERO ANIMATIONS (Intro Load)
-        // ------------------------------------------------------------
-        heroAnimations() {
-            if (typeof gsap === 'undefined') return;
-
-            const spanLeft = document.querySelector('.hero-h1 span:first-child');
-            const spanRight = document.querySelector('.hero-h1 span:last-child');
-            const heroImg = document.querySelector('.heroimg');
-            const aboutParagraph = document.querySelector('.about-p');
-            const ctaBtn = document.querySelector('.open-modal-trigger');
-
-            // 1. MOBILE CHECK
-            if (App.state.isMobile) {
-                if (spanLeft) gsap.set(spanLeft, { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" });
-                if (spanRight) gsap.set(spanRight, { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" });
-                if (heroImg) gsap.set(heroImg, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" });
-                if (aboutParagraph) gsap.set(aboutParagraph, { opacity: 1, x: 0 });
-                if (ctaBtn) {
-                    ctaBtn.style.opacity = '1'; ctaBtn.style.transform = 'translateY(0)'; ctaBtn.style.pointerEvents = 'auto';
-                    ctaBtn.classList.add('is-visible');
-                }
-                return;
-            }
-
-            const tl = gsap.timeline({ defaults: { duration: 1.8, ease: "expo.out" }, delay: 0.3 });
-
-            // Titres
-            if (spanLeft && spanRight) {
-                tl.fromTo(spanLeft, 
-                    { x: '-50vw', y: '10vh', scale: 0.1, filter: "blur(50px)", opacity: 0 },
-                    { x: 0, y: 0, scale: 1, filter: "blur(0px)", opacity: 1, clearProps: "filter, transform, opacity" }, 0);
-                tl.fromTo(spanRight, 
-                    { x: '50vw', y: '10vh', scale: 0.1, filter: "blur(50px)", opacity: 0 },
-                    { x: 0, y: 0, scale: 1, filter: "blur(0px)", opacity: 1, clearProps: "filter, transform, opacity" }, 0);
-            }
-
-            // IMAGE : SÉCURITÉ REFRESH
-            // Si on est en haut (<50px), on joue l'intro.
-            // Si on est en bas, scrollReveal l'a déjà cachée, donc on NE TOUCHE PAS.
-            if (heroImg && window.scrollY < 50) {
-                gsap.fromTo(heroImg, 
-                    { y: '100vh', scale: 0.1, filter: "blur(50px)" },
-                    { y: 0, scale: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out", delay: 0.3, clearProps: "all" }
-                );
-            }
-
-            // Texte
-            if (aboutParagraph) {
-                gsap.from(aboutParagraph, {
-                    x: -100, duration: 2.2, ease: "expo.out", delay: 0.2, clearProps: "all"
-                });
-            }
-
-            // Bouton (Delay CSS)
-            if (ctaBtn) {
-                setTimeout(() => ctaBtn.classList.add('is-visible'), 600);
-            }
-        }
+  const stills = new WeakMap();                  // une image fixe n'est lue qu'une fois
+  async function copy(video) {
+    if (stills.has(video)) return stills.get(video);
+    const still = video.tagName === "IMG";
+    if (still ? !video.complete || !video.naturalWidth : video.readyState < 2 && !posterOf(video)) return null;
+    try {
+      if (!still && video.readyState < 2) return copy(posterOf(video));   // pas encore chargée : on lit son image fixe
+      if (!still && worker) return await read(video);
+      const image = await createImageBitmap(video, { resizeWidth: width, resizeHeight: height, resizeQuality: "low" });
+      context.drawImage(image, 0, 0, width, height);
+      image.close();
+      const pixels = context.getImageData(0, 0, width, height).data;
+      if (still) stills.set(video, pixels);
+      return pixels;
+    } catch { return null; /* fichier ouvert sans serveur : on garde data-tone */ }
+  }
+  function luminance({ video, image, pixels }, zone) {
+    const sourceWidth = video.videoWidth || video.naturalWidth || 16;
+    const sourceHeight = video.videoHeight || video.naturalHeight || 9;
+    const scale = Math.max(image.width / sourceWidth, image.height / sourceHeight);
+    const left = image.left + (image.width - sourceWidth * scale) / 2;
+    const top = image.top + (image.height - sourceHeight * scale) / 2;
+    const column = (x) => Math.min(Math.max(Math.floor(((x - left) / (sourceWidth * scale)) * width), 0), width - 1);
+    const row = (y) => Math.min(Math.max(Math.floor(((y - top) / (sourceHeight * scale)) * height), 0), height - 1);
+    let total = 0;
+    let count = 0;
+    for (let y = row(zone.top); y <= row(zone.bottom); y++) {
+      for (let x = column(zone.left); x <= column(zone.right); x++) {
+        const i = (y * width + x) * 4;
+        total += 0.2126 * linear[pixels[i]] + 0.7152 * linear[pixels[i + 1]] + 0.0722 * linear[pixels[i + 2]];
+        count++;
+      }
     }
-};
+    return total / count;
+  }
 
+  let busy = false;
+  async function update() {
+    if (busy || document.hidden || $(".player")?.open) return;
+    busy = true;
+    const visible = [];
+    videos.forEach((video) => {
+      const image = video.getBoundingClientRect();
+      if (image.bottom > 0 && image.top < innerHeight) visible.push({ video, image });
+    });
+    const zones = [];
+    items.forEach((item) => {
+      const zone = item.getBoundingClientRect();
+      if (!zone.width || zone.bottom < 0 || zone.top > innerHeight) return;
+      const middle = zone.top + zone.height / 2;
+      const center = zone.left + zone.width / 2;
+      zones.push({ item, zone, behind: visible.find(({ image }) => image.top <= middle && image.bottom > middle && image.left <= center && image.right > center) });
+    });
+    for (const entry of new Set(zones.map(({ behind }) => behind))) {
+      if (entry) entry.pixels = await copy(entry.video);
+    }
+    zones.forEach(({ item, zone, behind }) => {
+      let tone = "dark";
+      if (behind) {
+        // 0.19 : seuil où crème et bleu nuit ont le même contraste
+        if (behind.pixels) tone = luminance(behind, zone) < (item.dataset.tone === "light" ? 0.22 : 0.16) ? "light" : "dark";
+        else tone = behind.video.dataset.tone || "light";
+      }
+      if (item.dataset.tone !== tone) item.dataset.tone = tone;
+    });
+    busy = false;
+  }
+  setInterval(update, 150);
+  update();
+  displayed.then(update);
+}
 
-// Start App
-document.addEventListener('DOMContentLoaded', () => App.init());
+/* --- Lignes de la grille : élastiques sous la souris ---------- */
+function initLines() {
+  if (!hasMouse || reducedMotion.matches) return;
+  const styles = getComputedStyle(root);
+  const setting = (name, fallback) => parseFloat(styles.getPropertyValue(name)) || fallback;
+  const reach = setting("--line-reach", 70);
+  const spread = setting("--line-spread", 220);
+  const tension = setting("--line-tension", 260);
+  const damping = setting("--line-bounce", 9);
+  // Une ligne traverse toute la page : chaque section n'en montre qu'un morceau.
+  // La courbe continue donc derrière les vidéos et d'une section à l'autre.
+  const lines = new Map();                       // position horizontale → ligne
+  const grids = new Map();                       // section → son dessin
+  const active = new Set();                      // seules les lignes en mouvement sont recalculées
+  const mouse = { x: 0, y: 0, section: null, moved: false };
+  let lastX = null;
+  let running = false;
+  let before = 0;
 
+  function draw(line, tops) {
+    const { x, y, offset, parts } = line;
+    parts.forEach((part, section) => {
+      const middle = y - (tops?.get(section) ?? 0);
+      const start = middle - spread;
+      const end = middle + spread;
+      if (!offset || !tops || end < 0 || start > part.height) {
+        if (part.bent !== false) part.path.setAttribute("d", `M${x} 0V${part.height}`);
+        part.bent = false;
+        return;
+      }
+      const top = (start + middle) / 2;
+      const bottom = (middle + end) / 2;
+      const peak = (x + offset).toFixed(2);
+      part.bent = true;                          // ce qui dépasse de la section est coupé par le dessin
+      part.path.setAttribute("d", `M${x} ${Math.min(start, 0)}V${start}C${x} ${top} ${peak} ${top} ${peak} ${middle}C${peak} ${bottom} ${x} ${bottom} ${x} ${end}V${Math.max(end, part.height)}`);
+    });
+  }
+  function build(section) {
+    let svg = grids.get(section);
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "lines");
+      svg.setAttribute("aria-hidden", "true");
+      grids.set(section, svg);
+      section.prepend(svg);
+      section.classList.add("has-lines");
+    }
+    const style = getComputedStyle(section);
+    const columns = section.matches(".contact") ? 1 : parseInt(style.getPropertyValue("--grid-columns"), 10);   // Contact : seulement les deux bords
+    const margin = parseFloat(style.getPropertyValue("--grid-margin")) * parseFloat(styles.fontSize);
+    const width = section.clientWidth - margin * 2;
+    const height = section.clientHeight;
+    svg.replaceChildren();
+    lines.forEach((line) => line.parts.delete(section));
+    for (let index = 0; index <= columns; index++) {
+      // Centrée entre deux colonnes, calée sur les pixels de l'écran. Les deux bords restent à l'intérieur.
+      const snap = (value) => Math.round(value * devicePixelRatio) / devicePixelRatio;
+      const left = snap(snap(margin + (index * width) / columns) - 0.5);
+      const x = Math.min(Math.max(left, margin), margin + width - 1) + 0.5;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      svg.append(path);
+      if (!lines.has(x)) lines.set(x, { x, y: 0, offset: 0, speed: 0, target: 0, held: false, parts: new Map() });
+      const line = lines.get(x);
+      line.parts.set(section, { path, height });
+      draw(line);
+    }
+    lines.forEach((line, x) => { if (!line.parts.size) { lines.delete(x); active.delete(line); } });
+    if (active.size) wake();
+  }
+
+  function release(line) { line.held = false; line.target = 0; }
+
+  function frame(now) {
+    // 1. La souris attrape les lignes qu'elle traverse, et les lâche si elle va trop loin
+    if (mouse.moved) {
+      mouse.moved = false;
+      const x = mouse.section ? mouse.x : null;
+      const y = mouse.y + scrollY;
+      lines.forEach((line) => {
+        if (x === null || !line.parts.has(mouse.section)) return line.held && release(line);
+        const crossed = lastX !== null && lastX !== x && (lastX - line.x) * (x - line.x) <= 0;
+        if (crossed && !line.held) { line.held = true; if (Math.abs(line.offset) < 1) line.y = y; active.add(line); }
+        if (!line.held) return;
+        if (Math.abs(x - line.x) > reach) return release(line);
+        line.target = x - line.x;
+        line.y += (y - line.y) * 0.35;
+      });
+      lastX = x;
+    }
+    // 2. Ressort amorti, par petits pas réguliers quelle que soit la vitesse de l'écran
+    const elapsed = Math.min(Math.max(now - before, 0), 40) / 1000;
+    before = now;
+    const steps = Math.max(Math.ceil(elapsed / 0.004), 1);
+    const dt = elapsed / steps;
+    const tops = new Map();                      // positions lues une seule fois, avant de dessiner
+    if (active.size) grids.forEach((_, section) => tops.set(section, section.getBoundingClientRect().top + scrollY));
+    active.forEach((line) => {
+      const strength = line.held ? tension * 5 : tension;
+      const drag = line.held ? 45 : damping;
+      for (let i = 0; i < steps; i++) {
+        line.speed += ((line.target - line.offset) * strength - line.speed * drag) * dt;
+        line.offset += line.speed * dt;
+      }
+      if (!line.held && Math.abs(line.offset) < 0.15 && Math.abs(line.speed) < 4) {
+        line.offset = line.speed = 0;
+        active.delete(line);
+      }
+      draw(line, tops);
+    });
+    running = mouse.moved || [...active].some((line) => !line.held || Math.abs(line.target - line.offset) > 0.1 || Math.abs(line.speed) > 1);
+    if (running) requestAnimationFrame(frame);
+  }
+  function wake() {
+    if (running) return;
+    running = true;
+    before = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => build(target)));
+  $$(".section").forEach((section) => observer.observe(section));
+  addEventListener("pointermove", (event) => {
+    mouse.x = event.clientX;
+    mouse.y = event.clientY;
+    // Au-dessus d'une vidéo, les lignes sont cachées : on ne les touche pas
+    mouse.section = event.target.closest?.("[data-cursor]") ? null : event.target.closest?.(".section") || null;
+    mouse.moved = true;
+    wake();
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { mouse.section = null; mouse.moved = true; wake(); });
+}
+
+/* --- Projets : barre active du sommaire ---------------------- */
+function initProjects() {
+  const links = $$(".toc__item");
+  if (!links.length || compact) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      links.forEach((link) => {
+        const current = link.getAttribute("href") === `#${target.id}`;
+        link.classList.toggle("is-current", current);
+        if (current) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-50% 0px" });               // le projet au milieu de l'écran
+  $$(".project, .work").forEach((project) => observer.observe(project));
+}
+
+/* --- Boutons : chaque lettre est doublée pour rouler au survol */
+function rollText(button) {
+  if (compact) return;                           // pas de survol : le texte reste simple
+  const label = button.firstElementChild;
+  if (!label || label.children.length || label.classList.contains("icon")) return;
+  const text = label.textContent.trim();
+  const line = () => {
+    const element = document.createElement("span");
+    element.className = "roll__line";
+    element.setAttribute("aria-hidden", "true");
+    [...text].forEach((letter, index) => {
+      const span = document.createElement("span");
+      span.textContent = letter === " " ? "\u00a0" : letter;
+      span.style.setProperty("--i", index);
+      element.append(span);
+    });
+    return element;
+  };
+  const name = document.createElement("span");   // lu par les lecteurs d'écran
+  name.className = "sr-only";
+  name.textContent = text;
+  label.classList.add("roll");
+  label.replaceChildren(name, line(), line());
+}
+
+/* --- Fait suivre un élément à la souris, avec du retard ------ */
+function follow(element, speed, adjust) {
+  const mouse = { x: -100, y: -100 };           // hors écran avant le premier mouvement
+  const position = { x: 0, y: 0 };
+  let last = 0;
+  let running = false;
+  function frame(now) {
+    const ease = reducedMotion.matches ? 1 : 1 - Math.exp((-speed * Math.min(Math.max(now - last, 0), 50)) / 1000);
+    last = now;
+    position.x += (mouse.x - position.x) * ease;
+    position.y += (mouse.y - position.y) * ease;
+    element.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
+    running = Math.abs(mouse.x - position.x) + Math.abs(mouse.y - position.y) > 0.1;
+    if (running) requestAnimationFrame(frame);
+  }
+  addEventListener("pointermove", (event) => {
+    mouse.x = event.clientX;
+    mouse.y = event.clientY;
+    adjust?.(mouse);
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+  }, { passive: true });
+  return { mouse, jump() { Object.assign(position, mouse); element.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`; } };
+}
+
+/* --- Curseur carré ------------------------------------------- */
+function initCursor() {
+  if (!hasMouse || !$("[data-cursor]")) return;
+  const cursor = document.createElement("div");
+  cursor.className = "cursor";
+  cursor.setAttribute("aria-hidden", "true");
+  cursor.innerHTML = '<div class="cursor__box"><span class="icon"></span></div>';
+  document.body.append(cursor);
+  const icon = $(".icon", cursor);
+  const { mouse } = follow(cursor, parseFloat(getComputedStyle(root).getPropertyValue("--cursor-follow")) || 6);
+  let current = null;
+  function check(element) {
+    let target = element?.closest?.("[data-cursor]") || null;
+    if (target?.closest(".works:not(.is-full)")) target = null;   // grille de Work : la bande avec le nom suffit
+    if (target === current) return;
+    const swap = Boolean(current);               // déjà visible : on passe d'une vidéo à une autre
+    current = target;
+    cursor.classList.toggle("is-visible", Boolean(target));
+    if (!target) return;
+    icon.className = `icon icon--cursor-${target.dataset.cursor}`;
+    if (!swap) return;                           // première apparition : seulement le carré qui grandit
+    void icon.offsetWidth;                       // relance l'animation de l'icône
+    icon.classList.add("is-new");
+  }
+  addEventListener("pointermove", (event) => check(event.target), { passive: true });
+  let waiting = false;                           // au scroll : une seule vérification par image
+  addEventListener("scroll", () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; check(document.elementFromPoint(mouse.x, mouse.y)); });
+  }, { passive: true });
+}
+
+/* --- Sommaire : aperçu vidéo au survol ----------------------- */
+function initPreview() {
+  const items = $$(".toc__item");
+  if (!hasMouse || !items.length) return;
+  const preview = document.createElement("div");
+  preview.className = "preview";
+  preview.setAttribute("aria-hidden", "true");
+  preview.innerHTML = '<div class="preview__box"><video muted loop playsinline></video></div>';
+  document.body.append(preview);
+  const box = $(".preview__box", preview);
+  const video = $("video", preview);
+  const { mouse, jump } = follow(preview, 25);
+  items.forEach((item) => {
+    const source = $(`${item.getAttribute("href")} video`);
+    item.addEventListener("pointerenter", (event) => {
+      mouse.x = event.clientX;
+      mouse.y = event.clientY;
+      if (!preview.classList.contains("is-visible")) jump();
+      box.style.backgroundImage = `url("${source.poster}")`;
+      video.src = source.dataset.src;
+      preview.classList.add("is-visible");
+      if (!reducedMotion.matches) video.play().catch(() => {});
+    });
+    item.addEventListener("pointerleave", () => {
+      preview.classList.remove("is-visible");
+      video.pause();
+    });
+  });
+}
+
+/* --- Lecteur vidéo ------------------------------------------- */
+function initPlayer() {
+  const triggers = $$("[data-play]");
+  const player = $(".player");
+  if (!triggers.length || !player) return;
+  const video = $("video", player);
+  const frame = $(".player__frame", player);
+  const still = $(".player__still", player);
+  const background = $(".player__bg", player);
+  const time = $(".player__time", player);
+  const bar = $(".player__seek", player);
+  const seek = $("input", bar);
+  const done = $(".player__done", bar);
+  const dot = $(".player__dot", bar);
+  const pause = $("[data-pause]", player);
+  const sound = $("[data-sound]", player);
+  const hero = $(".hero");
+  const media = $("button.hero__media, button.case__media");   // la vidéo de la page
+  const styles = getComputedStyle(root);
+  const timing = { duration: parseFloat(styles.getPropertyValue("--reel-open")) || 900, easing: styles.getPropertyValue("--ease-reel").trim() || "ease-in-out", fill: "both" };
+  video.muted = true;                            // sans son au départ ; le choix du visiteur est gardé ensuite
+  let idleTimer;
+  let isReel = false;
+  let moving = false;
+  let scrubbing = false;                         // la souris tient la barre
+  let position = 0;                              // temps affiché sur la barre, en secondes
+  const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+  const format = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+  function wake() {
+    player.classList.remove("is-idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!video.paused && !bar.matches(".is-hover")) player.classList.add("is-idle"); }, 2000);
+  }
+  function refresh() {
+    if (!scrubbing) {
+      pause.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+      pause.title = video.paused ? "Play (Space)" : "Pause (Space)";
+      player.classList.toggle("is-paused", video.paused);
+    }
+    sound.title = video.muted ? "Turn sound on" : "Turn sound off";
+    sound.setAttribute("aria-label", sound.title);
+    player.classList.toggle("is-muted", video.muted);
+  }
+
+  /* Barre de lecture : redessinée à chaque image de l'écran. Le navigateur ne donne le
+     temps de la vidéo que par à-coups : on avance donc en continu, en se recalant dessus. */
+  let last = 0;
+  let width = 0;
+  function progress(now) {
+    if (!player.open) return;
+    const total = video.duration || 0;
+    const actual = video.currentTime;
+    const elapsed = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!scrubbing) {
+      const next = position + elapsed * video.playbackRate;
+      const live = !video.paused && !video.seeking && video.readyState > 2 && Math.abs(next - actual) < 0.25;
+      position = live ? Math.max(position, next + (actual - next) * 0.08) : actual;
+    }
+    position = Math.min(position, total);
+    const ratio = total ? position / total : 0;
+    done.style.transform = `scaleX(${ratio})`;
+    dot.style.transform = `translate3d(${ratio * width}px, 0, 0)`;
+    setText(time, `${format(position)} / ${format(total)}`);
+    if (!scrubbing) seek.value = ratio * 100;
+    if (seek.dataset.second !== String(Math.floor(position))) {
+      seek.dataset.second = Math.floor(position);
+      seek.setAttribute("aria-valuetext", `${format(position)} of ${format(total)}`);
+    }
+    requestAnimationFrame(progress);
+  }
+  new ResizeObserver(() => { width = bar.clientWidth; }).observe(bar);
+
+  /* Déplacement : une seule recherche à la fois, sinon la vidéo s'étouffe */
+  function seekTo(target, seconds) {
+    target.wanted = seconds;
+    if (target.seeking || !target.duration) return;
+    target.currentTime = seconds;
+  }
+  const follows = (target) => target.addEventListener("seeked", () => {
+    if (target.wanted != null && Math.abs(target.wanted - target.currentTime) > 0.05) target.currentTime = target.wanted;
+    else target.wanted = null;
+  });
+  follows(video);
+  let resume = false;
+  seek.addEventListener("input", () => {
+    if (!video.duration) return;
+    if (!scrubbing) { scrubbing = true; resume = !video.paused; video.pause(); }
+    position = Math.min((seek.value / 100) * video.duration, video.duration - 0.05);
+    seekTo(video, position);
+  });
+  seek.addEventListener("change", () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    video.currentTime = position;
+    video.wanted = null;
+    if (resume) video.play().catch(() => {});
+    refresh();
+  });
+
+  /* Miniature au survol : planche de petites images (320 × 180, une toutes les 0,5 s, 10 par ligne).
+     Le nombre après # est la durée de la vidéo d'origine : si la vidéo a changé depuis,
+     la planche est ignorée et l'image est lue dans la vidéo elle-même. */
+  const thumb = $(".player__thumb", bar);
+  const image = $(".player__image", bar);
+  let sheet = null;
+  let small = null;
+  let shown = null;                              // bouton qui a ouvert le lecteur
+  function prepareThumbs(source) {
+    sheet = small = null;
+    shown = source;
+    image.replaceChildren();
+    image.style.backgroundImage = "";
+    const [file, length] = (source.dataset.thumbs || "").split("#");
+    const ready = () => {
+      if (shown !== source) return;
+      // Durée affichée sur le bouton : corrigée si la vidéo a changé
+      $$(`[data-video="${source.dataset.video}"] [data-duration]`).forEach((label) => setText(label, format(video.duration)));
+      if (file && Math.abs(length - video.duration) < 0.1) {
+        const picture = new Image();
+        picture.onload = () => {
+          sheet = Math.round(picture.naturalHeight / 180);
+          image.style.backgroundImage = `url("${file}")`;
+          image.style.backgroundSize = `1000% ${sheet * 100}%`;
+        };
+        picture.src = file;
+        return;
+      }
+      small = document.createElement("video");
+      small.muted = true;
+      small.playsInline = true;
+      small.preload = "auto";
+      small.src = source.dataset.video;
+      small.addEventListener("loadedmetadata", () => { if (small?.wanted) small.currentTime = small.wanted; });
+      follows(small);
+      image.append(small);
+    };
+    if (video.readyState) ready(); else video.addEventListener("loadedmetadata", ready, { once: true });
+  }
+  function hover(event) {
+    if (!video.duration || moving) return;
+    const box = bar.getBoundingClientRect();
+    const x = Math.min(Math.max(event.clientX - box.left, 0), box.width);
+    const at = (x / box.width) * video.duration;
+    const size = thumb.offsetWidth;
+    // Centrée sur la souris, sans dépasser le bord droit de l'écran
+    const left = Math.min(Math.max(x - size / 2, 16 - box.left), innerWidth - 16 - size - box.left);
+    thumb.style.transform = `translate3d(${left}px, 0, 0)`;
+    setText($("span", thumb), format(at));
+    if (sheet) {
+      const index = Math.min(Math.round(at * 2), Math.ceil(video.duration * 2) - 1);
+      image.style.backgroundPosition = `${((index % 10) / 9) * 100}% ${sheet > 1 ? (Math.floor(index / 10) / (sheet - 1)) * 100 : 0}%`;
+    } else if (small) seekTo(small, at);
+    bar.classList.add("is-hover");
+  }
+  const leave = () => { bar.classList.remove("is-hover"); wake(); };
+  ["pointerenter", "pointermove", "pointerdown"].forEach((name) => bar.addEventListener(name, hover));
+  bar.addEventListener("pointerleave", () => { if (!scrubbing) leave(); });
+  seek.addEventListener("pointercancel", leave);
+  seek.addEventListener("pointerup", (event) => { if (event.pointerType !== "mouse" || !bar.matches(":hover")) leave(); });
+
+  /* Position de départ : la vidéo de la page, ou null si elle est cachée */
+  function origin() {
+    const from = media?.getBoundingClientRect();
+    if (!from?.width || from.bottom <= 0 || from.top >= innerHeight) return null;
+    const to = { left: frame.offsetLeft, top: frame.offsetTop, width: frame.offsetWidth };
+    return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
+  }
+  /* Le menu reste devant la vidéo et sort par le haut en même temps qu'elle s'ouvre */
+  const header = $(".header");
+  let slide = null;
+  function slideHeader(away, delay) {
+    slide?.cancel();
+    if (away && header.showPopover) {            // affiché après le lecteur, donc au-dessus de lui
+      header.popover = "manual";
+      header.showPopover();
+    }
+    const current = header.animate({ transform: away ? ["none", "translateY(-100%)"] : ["translateY(-100%)", "none"] }, {
+      delay: delay || 0,
+      duration: reducedMotion.matches ? 0 : parseFloat(styles.getPropertyValue("--nav-slide")) || 700,
+      easing: timing.easing,
+      fill: "both",
+    });
+    slide = current;
+    if (!away) current.finished.then(() => { current.cancel(); slide = null; header.removeAttribute("popover"); }).catch(() => {});
+  }
+
+  /* À l'ouverture, l'image copiée ne s'efface qu'une fois la vidéo prête : jamais d'écran vide */
+  async function uncover(duration) {
+    const ready = video.readyState >= 2 ? null : new Promise((resolve) => video.addEventListener("loadeddata", resolve, { once: true }));
+    await Promise.all([ready, new Promise((resolve) => setTimeout(resolve, duration * 0.15))]);
+    if (!player.open || player.dataset.closing) return;
+    await still.animate({ opacity: [1, 0] }, { duration: duration * 0.45 }).finished;
+    if (!player.dataset.closing) still.width = 0;
+  }
+  /* open = true : agrandit. open = false : revient dans la page */
+  async function move(open) {
+    const start = origin();
+    const page = media && $("video", media);
+    const options = { ...timing, duration: reducedMotion.matches ? 0 : timing.duration };
+    const way = (from, to) => (open ? [from, to] : [to, from]);   // même départ rapide dans les deux sens
+    moving = true;
+    if (open) delete player.dataset.closing; else player.dataset.closing = "";
+    player.classList.add("is-moving");
+    // Copie l'image visible dans la page, pour passer d'une vidéo à l'autre sans coupure
+    if (start && page) {
+      const source = page.readyState >= 2 ? page : posterOf(page);
+      still.width = page.videoWidth || source?.naturalWidth || 1920;
+      still.height = page.videoHeight || source?.naturalHeight || 1080;
+      if (source) still.getContext("2d").drawImage(source, 0, 0, still.width, still.height);
+    }
+    const animations = [
+      background.animate({ opacity: way(0, 1) }, options),
+      frame.animate({ transform: way(start || "translateY(100dvh)", "none") }, options),
+    ];
+    if (!open) animations.push(still.animate({ opacity: start ? [0, 1, 1] : [0, 0, 0], offset: [0, 0.4, 1] }, { ...options, easing: "linear" }));
+    else if (start) uncover(options.duration);
+    slideHeader(open, open ? 0 : 100);
+    if (start) media.style.visibility = "hidden";
+    await Promise.all(animations.map((animation) => animation.finished));
+    if (!open) player.close();
+    media?.style.removeProperty("visibility");
+    animations.forEach((animation) => animation.cancel());
+    if (!open) still.width = 0;                  // retire l'image copiée
+    player.classList.remove("is-moving");
+    moving = false;
+  }
+
+  /* Dès le survol du bouton, le début du film est demandé : il démarre sans attente au clic */
+  function warm(source) {
+    if (moving || player.open || saveData || video.getAttribute("src") === source.dataset.video) return;
+    video.preload = "metadata";
+    video.src = source.dataset.video;
+  }
+  function open(source) {
+    if (moving || player.open) return;
+    isReel = source.dataset.play === "reel";
+    if (video.getAttribute("src") !== source.dataset.video) video.src = source.dataset.video;
+    video.preload = "auto";
+    player.setAttribute("aria-label", source.dataset.title || "Video");
+    prepareThumbs(source);
+    player.classList.add("is-moving");
+    player.showModal();
+    position = 0;
+    last = performance.now();
+    requestAnimationFrame(progress);
+    root.style.overflow = "hidden";
+    // Son activé avant, mais bloqué par le navigateur : on lance sans
+    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    refresh();
+    move(true).then(() => { updateVideos(); wake(); });
+  }
+  function close() {
+    if (!moving) move(false);
+  }
+  function stop() {
+    clearTimeout(idleTimer);
+    scrubbing = false;
+    video.wanted = null;
+    bar.classList.remove("is-hover");
+    image.replaceChildren();
+    small = null;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    root.style.overflow = "";
+    updateVideos();
+    player.classList.remove("is-idle");
+  }
+  /* Fin du reel : le film se termine sur le fond beige. Il s'efface en fondu,
+     puis le bouton arrive d'en bas et les textes montent l'un après l'autre. */
+  async function finish() {
+    if (moving) return;
+    if (!isReel || !hero) return close();
+    moving = true;
+    const title = $(".title-track .title-giant");
+    hero.classList.add("is-ended");
+    title?.classList.add("is-revealed");         // animé ici, pas par initReveal
+    scrollTo({ top: 0, behavior: "instant" });
+    player.classList.add("is-moving");
+    const time = (name, fallback) => (reducedMotion.matches ? 0 : parseFloat(styles.getPropertyValue(name)) || fallback);
+    const fade = time("--reel-fade", 600);
+    const duration = time("--reel-end", 1100);
+    const cta = $(".hero__end .btn", hero);
+    const options = (delay) => ({ duration, delay: fade * 0.6 + duration * delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" });
+    // Un texte monte derrière un bord invisible, placé juste sous sa ligne
+    const rise = (element, delay) => element?.animate({ transform: ["translateY(110%)", "none"], clipPath: ["inset(-2rem -2rem 110%)", "inset(-2rem -2rem 0%)"] }, options(delay));
+    const entrances = [
+      cta.animate({ transform: ["translateY(100svh)", "none"] }, options(0)),
+      ...[...cta.children].map((part) => rise(part, 0.25)),
+      rise($(".hero__end p", hero), 0.35),
+      rise($(".hero__replay", hero), 0.4),
+      rise(title, 0.45),
+    ].filter(Boolean);
+    slideHeader(false, fade * 0.6);
+    // Le flou et la vidéo s'effacent séparément : sinon le flou disparaît d'un coup
+    const fades = [background, frame].map((element) => element.animate({ opacity: [1, 0] }, { duration: fade, easing: "ease-in-out", fill: "forwards" }));
+    await Promise.all(fades.map((animation) => animation.finished));
+    player.close();
+    fades.forEach((animation) => animation.cancel());
+    player.classList.remove("is-moving");
+    moving = false;
+    cta.focus({ preventScroll: true });
+    await Promise.all(entrances.map((animation) => animation.finished));
+    entrances.forEach((animation) => animation.cancel());
+  }
+  const toggle = () => (video.paused ? video.play() : video.pause());
+
+  triggers.forEach((trigger) => {
+    trigger.addEventListener("click", () => open(trigger));
+    (compact ? ["focus"] : ["pointerenter", "focus"]).forEach((name) => trigger.addEventListener(name, () => warm(trigger), { passive: true }));
+  });
+  $("[data-close]", player).addEventListener("click", close);
+  player.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  pause.addEventListener("click", toggle);
+  video.addEventListener("click", toggle);
+  sound.addEventListener("click", () => { video.muted = !video.muted; });
+  ["play", "pause", "volumechange"].forEach((name) => video.addEventListener(name, refresh));
+  video.addEventListener("ended", finish);
+  player.addEventListener("close", stop);
+  player.addEventListener("pointermove", wake);
+  player.addEventListener("keydown", (event) => {
+    wake();
+    if (event.key === "Escape" || event.key === "Backspace") { event.preventDefault(); close(); }
+    if (event.key === " ") { event.preventDefault(); if (!event.repeat && !moving) toggle(); }   // Entrée active le bouton sélectionné
+  });
+
+  /* Scroller ferme la vidéo (molette, trackpad, doigt, flèches) */
+  let scrolled = 0;
+  let lastWheel = 0;
+  let ignore = false;                            // élan d'un scroll commencé avant l'ouverture
+  player.addEventListener("wheel", (event) => {
+    if (event.ctrlKey) return;                   // zoom au trackpad
+    event.preventDefault();
+    if (event.timeStamp - lastWheel > 200) { scrolled = 0; ignore = false; }
+    lastWheel = event.timeStamp;
+    if (moving) ignore = true;
+    if (ignore || scrubbing) return;
+    scrolled += event.deltaY * (event.deltaMode ? 30 : 1);
+    if (Math.abs(scrolled) > 30) close();
+  }, { passive: false });
+  let touchY = null;
+  player.addEventListener("touchstart", (event) => { touchY = event.touches.length === 1 && !event.target.closest(".player__bar") ? event.touches[0].clientY : null; }, { passive: true });
+  player.addEventListener("touchmove", (event) => {
+    const distance = touchY === null ? 0 : touchY - event.touches[0].clientY;
+    if (Math.abs(distance) < 50) return;
+    touchY = null;
+    close();
+  }, { passive: true });
+  player.addEventListener("keydown", (event) => {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key) && event.target !== seek) { event.preventDefault(); close(); }
+  });
+  player.addEventListener("keyup", (event) => { if (event.key === " ") event.preventDefault(); });   // sinon Firefox clique le bouton
+
+  // L'écran de fin redevient le hero normal une fois sorti de la vue
+  if (hero) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || !hero.classList.contains("is-ended") || scrollY < hero.offsetHeight) return;
+      const next = hero.nextElementSibling;        // la suite de la page ne doit pas bouger
+      const before = next.getBoundingClientRect().top;
+      hero.classList.remove("is-ended");
+      scrollBy({ top: next.getBoundingClientRect().top - before, behavior: "instant" });
+    }).observe(hero);
+  }
+}
+
+/* --- Intro : la page se construit à la première visite --------
+   Lignes, puis accroche, puis showreel et son bouton. Environ 1,2 s, sans rien bloquer. */
+let introDelay = 0;                              // retard de l'accroche, utilisé par initReveal
+async function playIntro() {
+  try { sessionStorage.setItem("intro", "seen"); } catch { /* navigation privée : l'intro peut se rejouer */ }
+  if (!root.classList.contains("is-intro")) {
+    // On arrive par une vidéo : les textes montent une fois l'ancienne page effacée
+    if (root.dataset.transition === "media") { introDelay = 160; setTimeout(() => { introDelay = 0; }, 400); }
+    return;
+  }
+  const media = $(".hero__media");
+  const button = $(".hero__intro .btn");
+  const styles = getComputedStyle(root);
+  const time = (name, fallback) => parseFloat(styles.getPropertyValue(name)) || fallback;
+  const out = styles.getPropertyValue("--ease-out").trim() || "ease-out";
+  // L'image du showreel doit être prête avant de monter (0,8 s au plus), et les lignes dessinées
+  const poster = new Image();
+  poster.src = $("video", media).poster;
+  await Promise.race([poster.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 800))]);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  const animations = [];
+  const add = (element, keyframes, options) => animations.push(element.animate(keyframes, { fill: "backwards", easing: out, ...options }));
+  const reel = time("--intro-reel", 350);
+  const rise = time("--intro-rise", 1000);
+  $$(".section").forEach((section) => {
+    if (section.getBoundingClientRect().top > innerHeight) return;
+    const draw = { duration: time("--intro-lines", 900), easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
+    const paths = $$(".lines path", section);
+    paths.forEach((path, index) => {
+      path.setAttribute("pathLength", 1);
+      add(path, { strokeDasharray: ["1 1", "1 1"], strokeDashoffset: [1, 0] }, { ...draw, delay: index * 60 });
+    });
+    if (!paths.length) add(section, { clipPath: ["inset(0 0 100% 0)", "inset(0 0 0% 0)"] }, { ...draw, pseudoElement: "::before" });
+  });
+  add($(".header"), { transform: ["translateY(-100%)", "none"] }, { duration: 700 });
+  add(media, { transform: [`translateY(${Math.max(innerHeight - media.getBoundingClientRect().top, 0)}px)`, "none"] }, { duration: rise, delay: reel });
+  add(button, { clipPath: ["inset(100% 0 0 0)", "inset(0 0 0 0)"] }, { duration: 500, delay: reel + rise * 0.4 });
+  $(".hero").style.zIndex = 3;                   // le showreel monte devant le titre suivant (téléphone, grand écran)
+  introDelay = time("--intro-title", 200);
+  root.classList.remove("is-intro");
+  // Un clic pendant l'intro la termine aussitôt : le site répond tout de suite
+  const skip = () => animations.forEach((animation) => animation.finish());
+  addEventListener("pointerdown", skip, { capture: true, once: true });
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+    introDelay = 0;
+    $(".hero").style.removeProperty("z-index");
+    removeEventListener("pointerdown", skip, { capture: true });
+    $$(".lines path").forEach((path) => path.removeAttribute("pathLength"));
+  });
+}
+
+/* --- Textes : montent mot par mot en entrant dans l'écran -----
+   Le texte n'est découpé que pendant l'animation, puis remis comme avant :
+   rien à recalculer si la fenêtre change de taille. */
+function initReveal() {
+  const targets = $$("[data-reveal]");
+  const show = (element) => element.classList.add("is-revealed");
+  if (!root.classList.contains("reveal-on") || !("IntersectionObserver" in window)) return targets.forEach(show);
+  const styles = getComputedStyle(root);
+  const time = (name, fallback) => parseFloat(styles.getPropertyValue(name)) || fallback;
+  const duration = time("--reveal-duration", 850);
+  const stagger = time("--reveal-stagger", 30);
+  const spread = time("--reveal-spread", 600);
+  const easing = styles.getPropertyValue("--ease-reveal").trim() || "ease-out";
+
+  function slideUp(element) {
+    // 1. Chaque mot dans son masque, sans toucher aux liens ni aux boutons autour
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => (node.data.trim() && !node.parentElement.closest("[aria-hidden]") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+    });
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    const words = [];
+    const pieces = texts.map((text) => {
+      const nodes = text.data.split(/(\s+)/).filter(Boolean).map((part) => {
+        if (!part.trim()) return document.createTextNode(part);
+        const mask = document.createElement("span");
+        const word = document.createElement("span");
+        mask.className = "word";
+        word.textContent = part;
+        mask.append(word);
+        words.push(word);
+        return mask;
+      });
+      text.replaceWith(...nodes);
+      return { text, nodes };
+    });
+    // 2. Animation confiée au navigateur (transform seul)
+    const gap = Math.min(stagger, spread / Math.max(words.length, 1));
+    const animations = words.map((word, index) => word.animate(
+      { transform: ["translateY(115%)", "none"] },
+      { duration, delay: introDelay + index * gap, easing, fill: "backwards" },
+    ));
+    show(element);
+    // 3. Texte d'origine remis en place
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      pieces.forEach(({ text, nodes }) => {
+        nodes[0].before(text);
+        nodes.forEach((node) => node.remove());
+      });
+    });
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting, boundingClientRect: box }) => {
+      const above = box.top < 0;                 // déjà dépassé (page rechargée plus bas, lien direct…)
+      if (!isIntersecting && !(above && box.height)) return;
+      observer.unobserve(target);
+      if (target.classList.contains("is-revealed")) return;
+      if (above) show(target);
+      else slideUp(target);
+    });
+  }, { rootMargin: "0px 0px -24px" });
+  // Au clavier, un lien encore caché s'affiche dès qu'on l'atteint
+  document.addEventListener("focusin", (event) => {
+    const target = event.target.closest?.("[data-reveal]");
+    if (target) show(target);
+  });
+  // On attend la police (1 s au plus) pour que les mots aient leur vraie largeur
+  displayed
+    .then(() => Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1000))]))
+    .then(() => { fitTitles(); return playIntro(); })
+    .catch(() => root.classList.remove("is-intro"))
+    .then(() => {
+      // Retour en arrière ou rechargement : les textes à l'écran sont déjà en place
+      if ("restored" in root.dataset) targets.filter((target) => target.getBoundingClientRect().top < innerHeight).forEach(show);
+      targets.forEach((target) => observer.observe(target));
+    });
+  root.dataset.revealReady = "";
+}
+
+/* --- Page Work : grille ↔ plein écran -------------------------
+   Chaque vidéo part de sa place et va directement à la nouvelle (transform et découpe seulement). */
+function initViews() {
+  const works = $(".works");
+  const tabs = $$("[data-view]");
+  if (!works || !tabs.length || compact) return;
+  const styles = getComputedStyle(root);
+  const duration = parseFloat(styles.getPropertyValue("--view-duration")) || 700;
+  const easing = styles.getPropertyValue("--ease-out").trim() || "ease-out";
+  const items = $$(".work", works).map((work) => ({ work, media: $(".work__media", work), video: $("video", work), caption: $(".work__caption", work) }));
+  let running = [];
+
+  function mark(view) {
+    tabs.forEach((tab) => {
+      const on = tab.dataset.view === view;
+      tab.classList.toggle("was-active", !on && tab.classList.contains("is-active"));
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-pressed", on);
+    });
+  }
+  const measure = () => items.map(({ media, video }) => ({ box: media.getBoundingClientRect(), picture: video.getBoundingClientRect() }));
+  const onScreen = ({ box }) => box.bottom > 0 && box.top < innerHeight;
+
+  /* keep : numéro du projet à garder à l'écran */
+  function show(view, keep = -1) {
+    const full = view === "fullscreen";
+    if (works.classList.contains("is-full") === full) return;
+    const before = measure();
+    running.forEach((animation) => animation.cancel());
+    works.classList.toggle("is-full", full);
+    mark(view);
+    history.replaceState(history.state, "", full ? "#fullscreen" : location.pathname + location.search);   // gardé si on recharge ou si on revient
+    if (items[keep]) {
+      const { top, height } = items[keep].media.getBoundingClientRect();
+      scrollTo({ top: scrollY + top - (innerHeight - height) / 2, behavior: "instant" });
+    }
+    if (reducedMotion.matches) return;
+    const after = measure();
+    works.classList.add("is-moving");
+    running = items.flatMap(({ work, media, caption }, index) => {
+      const from = before[index];
+      const to = after[index];
+      if (!onScreen(from) && !onScreen(to)) return [];
+      work.style.zIndex = items.length - index;  // la première reste devant pendant le mouvement
+      const scale = from.picture.width / to.picture.width;
+      const x = from.box.left + from.box.width / 2 - to.box.left - to.box.width / 2;
+      const y = from.box.top + from.box.height / 2 - to.box.top - to.box.height / 2;
+      const cutX = (to.box.width - from.box.width / scale) / 2;
+      const cutY = (to.box.height - from.box.height / scale) / 2;
+      const cut = `${cutY}px ${cutX}px`;
+      // L'ombre suit exactement le contour visible de la vidéo, étape par étape
+      const shadow = Array.from({ length: 13 }, (_, step) => {
+        const rest = 1 - step / 12;
+        const zoom = 1 + (scale - 1) * rest;
+        return { transform: `translate(${x * rest}px, ${y * rest}px) scale(${zoom * (1 - (2 * cutX * rest) / to.box.width)}, ${zoom * (1 - (2 * cutY * rest) / to.box.height)})` };
+      });
+      return [
+        work.animate(shadow, { duration, easing, pseudoElement: "::before" }),
+        media.animate({ transform: [`translate(${x}px, ${y}px) scale(${scale})`, "none"], clipPath: [`inset(${cut})`, "inset(0px 0px)"] }, { duration, easing }),
+        caption.animate({ opacity: [0, 1], transform: ["translateY(1.5rem)", "none"] }, { duration: duration * 0.7, delay: duration * 0.25, easing, fill: "backwards" }),
+      ];
+    });
+    const mine = running;
+    Promise.allSettled(mine.map((animation) => animation.finished)).then(() => {
+      if (mine !== running) return;
+      works.classList.remove("is-moving");
+      items.forEach(({ work }) => work.style.removeProperty("z-index"));
+    });
+  }
+  if (works.classList.contains("is-full")) mark("fullscreen");
+  tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.view)));
+
+  // Sommaire du plein écran : l'adresse garde #fullscreen, et le retour en grille reste sur le projet en cours
+  const links = $$(".toc__item", works);
+  links.forEach((link, index) => link.addEventListener("click", (event) => {
+    event.preventDefault();
+    items[index].work.scrollIntoView();
+  }));
+  $("[data-switch]", works)?.addEventListener("click", () => {
+    show("grid", links.findIndex((link) => link.classList.contains("is-current")));
+    tabs[0].focus({ preventScroll: true });
+  });
+}
+
+/* --- Photo qui suit la souris au survol du texte About ------- */
+/* Le fond et la photo de l'About suivent la largeur réelle des lignes, pas celle des deux colonnes */
+function hugText(box) {
+  const hug = () => {
+    box.style.width = "";
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    // les lignes de texte seulement : les blocs, eux, prennent toute la largeur
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    const left = box.getBoundingClientRect().left;
+    let width = 0;
+    while (walker.nextNode()) {
+      range.selectNodeContents(walker.currentNode);
+      for (const line of range.getClientRects()) width = Math.max(width, line.right - left);
+    }
+    box.style.width = `${Math.ceil(width) + 1}px`;
+  };
+  hug();
+  document.fonts?.ready.then(hug);
+  addEventListener("resize", hug);
+}
+function initPhoto() {
+  const text = $("[data-photo]");
+  if (!text) return;
+  hugText(text);
+  if (!hasMouse) return;
+  const photo = document.createElement("div");
+  photo.className = "photo";
+  photo.setAttribute("aria-hidden", "true");
+  photo.innerHTML = '<div class="photo__box"></div>';
+  const box = photo.firstElementChild;
+  if (text.dataset.photo) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.src = text.dataset.photo;
+    box.append(image);
+  } else box.textContent = "Photo";              // emplacement en attendant la vraie image
+  document.body.append(photo);
+  // La photo reste toujours sous le texte (ou au-dessus s'il manque de place), jamais devant
+  const avoid = (mouse) => {
+    if (!photo.classList.contains("is-visible")) return;
+    const { top, bottom } = text.getBoundingClientRect();
+    mouse.y = photo.classList.contains("is-above") ? Math.min(mouse.y, top + 40) : Math.max(mouse.y, bottom - 40);
+  };
+  const { mouse, jump } = follow(photo, parseFloat(getComputedStyle(root).getPropertyValue("--cursor-follow")) || 6, avoid);
+  text.addEventListener("pointerenter", (event) => {
+    mouse.x = event.clientX;
+    mouse.y = event.clientY;
+    const appears = !photo.classList.contains("is-visible");
+    // Pas assez de place en dessous : la photo passe au-dessus de la souris
+    photo.classList.toggle("is-above", event.clientY + box.offsetHeight + 56 > innerHeight);
+    photo.classList.add("is-visible");
+    avoid(mouse);
+    if (appears) jump();
+  });
+  text.addEventListener("pointerleave", () => photo.classList.remove("is-visible"));
+}
+
+/* --- Menu du téléphone : descend sur toute la page ------------ */
+function initMenu() {
+  const header = $(".header");
+  const burger = $(".burger");
+  if (!burger) return;
+  const phone = matchMedia("(max-width: 560px)");
+  const behind = $$("main, .footer, .skip");
+  const isOpen = () => header.classList.contains("is-open");
+  function toggle(open) {
+    if (open === isOpen()) return;
+    header.classList.toggle("is-open", open);
+    burger.setAttribute("aria-expanded", open);
+    behind.forEach((element) => { element.inert = open; });
+    root.style.overflow = open ? "hidden" : "";
+    updateVideos();
+  }
+  burger.addEventListener("click", () => toggle(!isOpen()));
+  $$(".nav .link").forEach((link) => link.addEventListener("click", () => {
+    // About, sur l'accueil : le menu remonte et la page descend jusqu'au texte. Ailleurs, la nouvelle page le remplace.
+    if (link.pathname === location.pathname) toggle(false);
+  }));
+  addEventListener("keydown", (event) => { if (event.key === "Escape" && isOpen()) { toggle(false); burger.focus(); } });
+  addEventListener("pagehide", () => toggle(false));   // fermé si on revient en arrière
+  phone.addEventListener("change", () => toggle(false));
+}
+
+/* --- E-mail copié en un clic : petite bulle avec une coche ---- */
+function initCopy() {
+  const buttons = $$("[data-copy]");
+  if (!buttons.length) return;
+  const status = document.createElement("p");    // annonce pour les lecteurs d'écran
+  status.className = "sr-only";
+  status.setAttribute("role", "status");
+  document.body.append(status);
+  buttons.forEach((button) => {
+    const popup = document.createElement("span");
+    popup.className = "copied";
+    popup.setAttribute("aria-hidden", "true");
+    popup.innerHTML = '<svg viewBox="0 0 16 16"><path pathLength="1" d="M2.5 8.5 6.5 12.5 13.5 4"/></svg>Copied';
+    button.append(popup);
+    let timer;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+      } catch {
+        location.href = `mailto:${button.dataset.copy}`;
+        return;
+      }
+      clearTimeout(timer);
+      popup.classList.remove("is-visible");
+      status.textContent = "";
+      void popup.offsetWidth;                    // un nouveau clic relance l'animation
+      popup.classList.add("is-visible");
+      status.textContent = "Email copied";
+      timer = setTimeout(() => popup.classList.remove("is-visible"), 1800);
+    });
+  });
+}
+
+$$("[data-year]").forEach((year) => { year.textContent = new Date().getFullYear(); });
+$$(".btn").forEach(rollText);
+fitTitles();
+document.fonts?.ready.then(fitTitles);
+addEventListener("resize", fitTitles);
+initVideos();
+initLastVideo();
+initTone();
+initProjects();
+initLines();
+initCursor();
+initPreview();
+initPlayer();
+initMenu();
+initCopy();
+initPhoto();
+initViews();
+initReveal();

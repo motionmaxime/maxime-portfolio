@@ -1,0 +1,197 @@
+/* ============================================================
+   THEME.CSS : tous les réglages du site.
+   Change une valeur ici, elle s'applique partout.
+   ============================================================ */
+
+/* --- Polices ------------------------------------------------ */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../fonts/HankenGrotesk-VariableFont_wght.8086ecb5807b.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Larken (Figma) : pour l'afficher chez tout le monde, dépose le fichier dans fonts/
+   et ajoute après les local() : , url("../fonts/Larken-Bold.woff2") format("woff2") */
+@font-face {
+  font-family: "Larken";
+  src: local("Larken-Bold"), local("Larken Bold");
+  font-weight: 400;
+  font-display: swap;
+}
+/* Serif de secours, proche de Larken */
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("../fonts/DMSerifDisplay-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* --- Couleurs ------------------------------------------- */
+  --color-bg: #fff3ec;
+  --color-ink: #13182b;
+  --color-accent: #f27557;
+  --color-muted: #6f6763;
+  --color-line: #d9ccc5;
+  --color-screen: #0b0a08;            /* fond du lecteur vidéo */
+  --color-error: #a32d2d;
+
+  /* --- Typographies --------------------------------------- */
+  --font-text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-title: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Larken", "DM Serif Display", Georgia, serif;
+
+  --text-sm: 1rem;                       /* 16px : menu, boutons, textes */
+  --text-md: 1.5rem;                     /* 24px : une phrase par écran */
+  --text-hero: 2rem;                   /* 32px : titre du hero */
+  --text-lg: clamp(2rem, 1.34rem + 2.81vw, 4rem); /* 32 à 64px : grande question */
+  --text-question: min(var(--text-hero), 2.5vw);   /* Contact, 2e niveau : la question */
+  --text-choice: min(1.375rem, 1.9vw);             /* Contact, 3e niveau : les réponses */
+  --text-message: clamp(1.9rem, 5vw, 6rem);       /* phrase de la page Contact : 64px sur un écran de 1280 */
+  --text-btn-lg: clamp(1.75rem, 3.9vw, 4.25rem); /* « Contact », proche de la taille de la question */
+  --text-giant: calc((100vw - 2 * var(--grid-margin)) * 0.1375); /* titres de section : « Selected work » sur toute la grille (script.js ajuste au pixel) */
+
+  --leading-tight: 1.05;
+  --leading-text: 1.2;
+  --leading-read: 1.55;               /* textes longs des études de cas */
+  --tracking-title: -0.05em;
+
+  /* --- Espacements ---------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 2rem;
+  --space-5: 4rem;
+  --space-6: 8rem;
+  --title-stick: 0px;                 /* hauteur où « Selected work » se fige : négatif = plus haut dans l'écran */
+  --section-gap: 30svh;               /* vide avant un titre géant */
+
+  --hero-space: calc(41.7svh + 100px); /* hauteur au-dessus de la vidéo du hero */
+  --footer-bottom: 3rem;
+
+  /* --- Menu ----------------------------------------------- */
+  --logo-width: 31px;
+  --nav-blur: 1;                      /* intensité du flou sous le menu, 0 = aucun */
+  --nav-blur-height: 194px;
+
+  /* --- Grille --------------------------------------------- */
+  --grid-columns: 4;
+  --grid-margin: 2rem;
+  --grid-line: 1px;
+  --grid-inset: 1rem;                 /* retrait du texte à côté d'une ligne */
+  --line-reach: 70px;                 /* jusqu'où la souris tire une ligne avant qu'elle lâche */
+  --line-spread: 220px;               /* hauteur déformée au-dessus et en dessous */
+  --line-tension: 260;                /* plus grand = élastique plus nerveux */
+  --line-bounce: 9;                   /* plus petit = plus de rebonds */
+  --halo-x: 0.5rem;                   /* fond derrière les textes : débord à gauche et à droite */
+  --halo-y: 1.25rem;                  /* hauteur du fondu où les lignes disparaissent, au-dessus et en dessous */
+
+  /* --- Formes --------------------------------------------- */
+  --radius: 0;                        /* angle des boutons, champs et blocs */
+  --shadow-video: 0 0 2px rgb(19 24 43 / 0.1), 0 4px 28px rgb(19 24 43 / 0.08); /* sous toutes les vidéos : bord net très léger, puis halo diffus */
+
+  /* --- Boutons -------------------------------------------- */
+  --btn-bg: var(--color-accent);
+  --btn-text: var(--color-bg);        /* var(--color-ink) = texte plus lisible */
+  --btn-roll-duration: 400ms;         /* lettres qui roulent au survol */
+  --tab-fill: 500ms;                  /* onglets Grid / Fullscreen qui se remplissent */
+  --btn-roll-stagger: 15ms;           /* décalage entre deux lettres */
+  --btn-radius: var(--radius);
+  --btn-padding: var(--space-1) var(--space-2);
+  --btn-icon-size: 1.75rem;           /* boutons carrés du lecteur */
+  --btn-padding-lg: 0 var(--grid-inset);
+  --btn-height-lg: 5.4rem;            /* hauteur fixe : le texte peut grandir sans changer le bouton */
+  --arrow-back: 0.25em;               /* « Let's talk » : recul de la flèche au survol */
+  --arrow-duration: 600ms;
+  --message-top: 26svh;                        /* hauteur de la première ligne de la page Contact */
+  --choice-height: clamp(5rem, 8.5vw, 8rem);    /* réponses de la page Contact */
+  --cta-height: calc(var(--text-giant) * 1.25); /* « Let's talk » */
+
+  /* --- Liens : barre au survol ---------------------------- */
+  --link-bar-size: 2px;
+  --link-bar-color: var(--color-accent);
+  --link-bar-offset: 1px;
+  --link-bar-rise: 3px;               /* distance de montée */
+  --link-bar-duration: 600ms;
+
+  /* --- Curseur carré -------------------------------------- */
+  --cursor-size: 2.625rem;
+  --cursor-icon: 75%;                 /* taille de la flèche dans le carré : plus petit = plus de marge */
+  --cursor-offset: 1rem;              /* écart avec la souris, qui reste visible */
+  --work-tab: 450ms;                  /* page Work : nom du projet qui monte au survol */
+  --view-duration: 700ms;             /* passage grille ↔ plein écran */
+  --photo-width: 13rem;               /* photo au survol du texte About */
+  --cursor-follow: 6;                 /* plus petit = plus de retard */
+
+  /* --- Sommaire des projets ------------------------------- */
+  --toc-right: 3rem;                  /* distance au bord de la vidéo */
+  --toc-shift: 41px;                  /* décalage sous le milieu de l'écran, pour compenser le menu */
+  --toc-bar: 15px;
+  --toc-bar-hover: 20px;
+  --toc-bar-active: 30px;
+  --toc-bar-size: 2px;
+  --toc-shadow: 0 8px 48px rgb(0 0 0 / 0.4); /* sous la miniature */
+  --toc-preview: 300px;
+
+  /* --- Mouvement ------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* expo out */
+  --ease-roll: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-reel: cubic-bezier(0.16, 1, 0.3, 1);     /* ouverture vidéo et menu : part fort, ralentit à la fin */
+  --last-shrink: 0.5;                 /* dernière vidéo rangée sur la grille après 0.5 écran de scroll */
+  --last-follow: 8;                   /* douceur : plus petit = suit le scroll avec plus de retard */
+  --video-play: 0.3;                  /* part de l'écran qu'une vidéo doit couvrir pour se lancer */
+  --copied-duration: 500ms;           /* arrivée de la bulle « Copied » */
+  --page-duration: 900ms;             /* transition entre les pages */
+  --page-scale: 0.9;                  /* taille de la nouvelle page quand elle arrive */
+  --ease-page: cubic-bezier(0.22, 1, 0.36, 1);
+  --intro-lines: 900ms;               /* intro : lignes qui se tracent */
+  --intro-title: 200ms;               /* départ de l'accroche */
+  --intro-reel: 350ms;                /* départ du showreel */
+  --intro-rise: 1000ms;               /* durée de sa montée */
+  --reveal-duration: 850ms;           /* textes qui montent au scroll */
+  --reveal-stagger: 30ms;             /* décalage entre deux mots */
+  --reveal-spread: 600ms;             /* décalage total maximum, pour les longs textes */
+  --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --nav-slide: 700ms;                 /* menu qui sort quand la vidéo s'ouvre */
+  --player-slide: 600ms;              /* croix et barre du lecteur qui glissent */
+  --player-shadow: 0 0 40px rgb(0 0 0 / 0.22); /* ombre très diffuse sous la barre et la miniature */
+  --player-dot: 0.625rem;             /* point sur la barre de lecture */
+  --player-thumb: 14rem;              /* largeur de la miniature au survol de la barre */
+  --reel-open: 900ms;                 /* agrandissement du showreel */
+  --reel-fade: 600ms;                 /* fin du showreel : la dernière image s'efface */
+  --reel-end: 1100ms;                 /* puis le bouton et les textes montent */
+  --menu-slide: 800ms;                /* téléphone : menu qui descend */
+  --menu-word: 90ms;                  /* décalage entre WORK, ABOUT et CONTACT */
+}
+
+/* TABLETTE ET TÉLÉPHONE (ou tout écran tactile) : les tailles suivent la largeur de l'écran en continu.
+   clamp(minimum, valeur fluide, maximum) : minimum sur téléphone, maximum = la valeur sur ordinateur. */
+@media (max-width: 1024px), (hover: none) {
+  :root {
+    --grid-margin: clamp(1rem, 0.4rem + 2.5vw, 2rem);
+    --grid-inset: clamp(0.75rem, 0.6rem + 0.63vw, 1rem);
+    --text-hero: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+    --text-question: clamp(1.375rem, 1.1rem + 1.1vw, 1.8rem);
+    --text-message: clamp(2.125rem, 1.5rem + 3.6vw, 5rem);   /* Contact : 1. la phrase, 2. la question, 3. les réponses, 4. le reste */
+    --text-choice: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    --text-btn-lg: clamp(1.2rem, 3.9vw, 4.25rem);
+    --choice-height: clamp(3.5rem, 2.4rem + 4.6vw, 6rem);
+    --btn-height-lg: clamp(3.5rem, 2.2rem + 5vw, 5.4rem);
+    --space-5: clamp(3rem, 2.4rem + 2.5vw, 4rem);
+    --space-6: clamp(5rem, 3.2rem + 7.5vw, 8rem);
+    --section-gap: clamp(7rem, 5rem + 14vw, 30svh);
+    --nav-blur-height: clamp(130px, 100px + 9vw, 194px);
+    --hero-space: calc(41.7svh + clamp(40px, 9.5vw, 100px));
+    --btn-icon-size: 2.75rem;            /* croix, pause et son du lecteur : assez grands pour le doigt */
+    --project-gap: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);   /* entre un texte et la vidéo suivante */
+  }
+}
+/* TÉLÉPHONE */
+@media (max-width: 560px) {
+  :root {
+    --grid-columns: 2;
+    --text-message: clamp(1.75rem, 8.4vw, 2.25rem);
+    --text-question: min(1.125rem, 4.9vw);
+    --text-menu: min(18.5vw, 15svh);  /* WORK, ABOUT, CONTACT */
+  }
+}

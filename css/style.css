@@ -1,1521 +1,944 @@
 /* ============================================================
-   TABLE OF CONTENTS
-   1. VARIABLES & THEMES
-   2. RESET & BASE
-   3. TYPOGRAPHY
-   4. UTILITIES & ANIMATIONS
-   5. UI COMPONENTS (Buttons, Cursor)
-   6. HEADER & NAVIGATION
-   7. HERO SECTION
-   8. ABOUT SECTION
-   9. WORK SECTION & VIDEOS
-   10. MODAL & PREVIEW
-   11. CUSTOM VIDEO PLAYER
-   12. CTA & FOOTER
+   STYLE.CSS : mise en page et composants.
+   Les valeurs (couleurs, tailles, angles…) sont dans theme.css.
+   1. Base  2. Grille  3. Liens  4. Boutons  5. Header  6. Hero
+   7. Lecteur  8. Projets  9. About et footer  10. Work
+   11. Étude de cas  12. Contact  13. Mobile  14. Accessibilité
    ============================================================ */
 
-/* ============================================================
-   1. VARIABLES & THEMES
-   ============================================================ */
-:root {
-  --light-to-dark: #FFF3EC;
-  --dark-to-light: #13182B;
-  --orange: #F27557;
-  --white: #FFF3EC;
-  --dark: #13182B;
-  --orange-to-white: #F27557;
-  
-  --transition: 250ms ease;
-  --transition-slow: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-  --transition-bezier: 0.4s cubic-bezier(0.76, 0, 0.24, 1);
-  
-  --font-main: 'hanken', sans-serif;
-}
-
-:root[data-theme="dark"] {
-  --light-to-dark: #13182B;
-  --dark-to-light: #FFF3EC;
-  --orange-to-white: #FFF3EC;
-}
-
-/* ============================================================
-   2. RESET & BASE
-   ============================================================ */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  scrollbar-color: var(--orange) var(--light-to-dark);
-  scrollbar-width: thin;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
-}
-
+/* 1. BASE ----------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-anchor: none; -webkit-text-size-adjust: 100%; }
 body {
-  background-color: var(--light-to-dark);
-  overflow-x: hidden;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 400 var(--text-sm)/var(--leading-text) var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radius); }
+button { cursor: pointer; text-align: left; }
+a, button, .header, .player { -webkit-user-select: none; user-select: none; }   /* seul le vrai texte se sélectionne */
+ul { list-style: none; }
+[hidden] { display: none !important; }
+::selection { background: var(--color-accent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Raccourcis clavier en haut de page : invisibles tant qu'on n'y arrive pas avec Tab */
+.skip > :not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip > :focus-visible { position: fixed; top: var(--space-3); left: var(--grid-margin); z-index: 100; width: auto; background: var(--color-ink); color: var(--color-bg); outline-color: var(--color-accent); }
+.text-md { font-size: var(--text-md); }
+.muted { color: var(--color-muted); }
+.accent { font-family: var(--font-accent); font-weight: 400; color: var(--color-accent); }
+
+.title-lg {
+  font: 400 var(--text-lg)/var(--leading-tight) var(--font-title);
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+}
+.title-giant {
+  font: 400 var(--text-giant)/0.8 var(--font-text);
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-left: -0.05em;               /* aligne le bord visible de la lettre sur la ligne */
 }
 
-/* Transitions globales */
-body, a, button, svg, path, .navbar, .contact-btn {
-  transition: 
-    background-color var(--transition),
-    color var(--transition),
-    fill var(--transition),
-    border-color var(--transition);
+.icon {
+  flex: none;
+  width: 1.0625em; height: 1em;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
 }
+/* Dessins exportés de Figma, intégrés ici pour s'afficher aussi sans serveur */
+.icon--play { width: 0.8em; --icon: url("data:image/svg+xml,%3Csvg width='12' height='13' viewBox='0 0 12 13' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.519567 12.8793C0.669443 12.9629 0.839301 13 1.00916 13C1.17902 13 1.36886 12.9536 1.51873 12.87L11.5104 7.30001C11.8102 7.13291 12 6.82656 12 6.50165C12 6.17673 11.8201 5.87038 11.5104 5.70328L1.51873 0.133256C1.36691 0.0476921 1.19309 0.0016785 1.01552 4.50564e-05C0.83796 -0.00158838 0.663196 0.0412188 0.509576 0.123973C0.199834 0.291074 0 0.597425 0 0.931626V12.0717C0 12.4059 0.189842 12.7122 0.509576 12.8793H0.519567Z' fill='%23FFF3EC'/%3E%3C/svg%3E"); }
+.icon--arrow { --icon: url("data:image/svg+xml,%3Csvg width='17' height='16' viewBox='0 0 17 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7.39709 0.178201L7.39709 1.98839C7.39709 2.09119 7.44431 2.18952 7.52695 2.2588L13.4838 7.15078L0.188882 7.15078C0.0849965 7.15078 -3.83295e-07 7.23123 -3.78997e-07 7.32956L-3.20385e-07 8.67044C-3.16087e-07 8.76877 0.0849966 8.84922 0.188882 8.84922L13.4838 8.84922L7.52695 13.7412C7.44431 13.8082 7.39709 13.9066 7.39709 14.0116L7.39709 15.8218C7.39709 15.9738 7.58833 16.0565 7.70875 15.9559L16.7397 8.53859C16.8214 8.47154 16.8869 8.38865 16.9318 8.29553C16.9768 8.20241 17 8.10125 17 7.99888C17 7.89652 16.9768 7.79535 16.9318 7.70223C16.8869 7.60912 16.8214 7.52623 16.7397 7.45918L7.70875 0.0441128C7.58597 -0.0564521 7.39709 0.0262343 7.39709 0.178201Z' fill='%23FFF3EC'/%3E%3C/svg%3E"); }
+.icon--close { --icon: url("data:image/svg+xml,%3Csvg width='25' height='25' viewBox='0 0 25 25' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M12.5 11.3689L15.8235 8.04537L16.7426 8.96447L13.4191 12.288L16.9546 15.8235L16.0355 16.7426L12.5 13.2071L8.96447 16.7426L8.04537 15.8235L11.5809 12.288L8.25736 8.96447L9.17646 8.04537L12.5 11.3689Z' fill='white'/%3E%3C/g%3E%3C/svg%3E"); }
+.icon--cursor-play { --icon: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M5.51957 16.8793C5.66944 16.9629 5.8393 17 6.00916 17C6.17902 17 6.36886 16.9536 6.51873 16.87L16.5104 11.3C16.8102 11.1329 17 10.8266 17 10.5016C17 10.1767 16.8201 9.87038 16.5104 9.70328L6.51873 4.13326C6.36691 4.04769 6.19309 4.00168 6.01552 4.00005C5.83796 3.99841 5.6632 4.04122 5.50958 4.12397C5.19983 4.29107 5 4.59742 5 4.93163V16.0717C5 16.4059 5.18984 16.7122 5.50958 16.8793H5.51957Z' fill='%23FFF3EC'/%3E%3C/g%3E%3C/svg%3E"); }
+.icon--cursor-arrow { --icon: url("data:image/svg+xml,%3Csvg width='21' height='21' viewBox='0 0 21 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M10.0917 4.14479L10.0917 5.61557C10.0917 5.69909 10.1306 5.77898 10.1987 5.83527L15.1043 9.81001L4.15555 9.81001C4.07 9.81001 4 9.87537 4 9.95527L4 11.0447C4 11.1246 4.07 11.19 4.15555 11.19L15.1043 11.19L10.1987 15.1647C10.1306 15.2192 10.0917 15.2991 10.0917 15.3844L10.0917 16.8552C10.0917 16.9787 10.2492 17.0459 10.3484 16.9642L17.7856 10.9376C17.8529 10.8831 17.9069 10.8158 17.9439 10.7401C17.9809 10.6645 18 10.5823 18 10.4991C18 10.4159 17.9809 10.3337 17.9439 10.2581C17.9069 10.1824 17.8529 10.1151 17.7856 10.0606L10.3484 4.03584C10.2473 3.95413 10.0917 4.02132 10.0917 4.14479Z' fill='%23FFF3EC'/%3E%3C/g%3E%3C/svg%3E"); }
 
-img, picture, video, canvas, svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+/* 2. GRILLE --------------------------------------------------- */
+.section {
+  position: relative;
+  isolation: isolate;                               /* lignes, fonds des textes, ombres, puis contenu */
+  padding-inline: var(--grid-margin);               /* sans fond : les ombres passent d'une section à l'autre */
 }
-
-/* Désactivation Snap pour sections fluides */
-#hero, #about, .work-header, footer, .cta, .videos-wrapper {
-  scroll-snap-align: none; 
+.section > * { position: relative; }
+.section::before, .project::before {   /* les lignes verticales */
+  content: "";
+  z-index: -3;
+  position: absolute;
+  inset: 0 var(--grid-margin);
+  border-inline: var(--grid-line) solid var(--color-line);
+  background: linear-gradient(to right, var(--color-line) var(--grid-line), transparent 0)
+              calc(var(--grid-line) / -2) 0 / calc(100% / var(--grid-columns)) 100% border-box;
+  pointer-events: none;
 }
+.section.has-lines::before { display: none; }
+.lines { position: absolute !important; z-index: -3; inset: 0; width: 100%; height: 100%; pointer-events: none; }   /* lignes élastiques, dessinées par script.js */
+.lines path { fill: none; stroke: var(--color-line); stroke-width: var(--grid-line); }
+.section--fade > .lines { mask-image: linear-gradient(transparent, #000 10rem); -webkit-mask-image: linear-gradient(transparent, #000 10rem); }
+.hero.is-ended > .lines { mask-image: none; -webkit-mask-image: none; }
+.section--fade::before { mask-image: linear-gradient(transparent, #000 10rem); -webkit-mask-image: linear-gradient(transparent, #000 10rem); }
+.row { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); }
+.col-last { grid-column: -2 / -1; }
+.inset { padding-inline: var(--grid-inset); }
 
-/* Scrollbar Custom */
-::-webkit-scrollbar { width: 12px; }
-::-webkit-scrollbar-thumb { background: var(--orange); }
-
-/* Mobile Reset */
-@media (max-width: 1024px) {
-  html, body {
-    scroll-snap-type: none;
-    overflow-x: hidden;
-  }
+/* FOND DES PETITS TEXTES : cache les lignes derrière, avec des bords fondus (pas sur les grands titres) */
+.halo { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--halo-y) * -1) calc(var(--halo-x) * -1);
+  z-index: -2;
+  background: linear-gradient(transparent, var(--color-bg) var(--halo-y) calc(100% - var(--halo-y)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--halo-x) calc(100% - var(--halo-x)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--halo-x) calc(100% - var(--halo-x)), transparent);
+  pointer-events: none;
+  transition: opacity 500ms;
 }
+.reveal-on [data-reveal]:not(.is-revealed) .halo::before { opacity: 0; }
 
-/* ============================================================
-   3. TYPOGRAPHY
-   ============================================================ */
-@font-face {
-  font-family: 'hanken';
-  src: url('../fonts/HankenGrotesk-VariableFont_wght.8086ecb5807b.woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'hanken-italic';
-  src: url('../fonts/HankenGrotesk-Italic-VariableFont_wght.746530163903.woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-h1, h2, h3, p, a, .footer-menu, .btn-copy, .cta-p, small, .time-display {
-  font-family: var(--font-main);
-  color: var(--dark-to-light);
-  font-weight: 300;
-}
-
-h1{
-  font-size: clamp(3rem, 1.72rem + 5.45vw, 6.875rem);
-  line-height: 0.8;
-}
-
-h2, .footer-menu, .cta {
-  font-size: clamp(2rem, 1.34rem + 2.81vw, 4rem);
-}
-
-h3, p, a, .nav-link {
-  font-size: clamp(0.8rem, 0.96rem + 0.18vw, 1rem);
-}
-
-p {
-  max-width: 65ch;
-  line-height: 2;
-}
-
-a { text-decoration: none; }
-
-small {
-  font-size: clamp(0.8rem, 0.96rem + 0.18vw, 1rem);
-  text-align: center;
-}
-.text-accent {
-    font-family: "Acma", serif !important;
-    font-weight: 600 !important;
-    font-style: italic !important;
-    color: var(--orange) !important;
-}
-
-::selection {
-  background: #f27657d9;
-  color: var(--dark-to-light);
-}
-::-moz-selection {
-  background: orange;
-  color: #FFFFFF;
-}
-.blur-reveal span {
-    display: inline-block;
-    white-space: nowrap; /* Empêche de casser les mots */
-    margin-right: 0.25em; /* Espace naturel entre les mots */
-    will-change: transform, opacity, filter;
-}
-/* ============================================================
-   4. UTILITIES & ANIMATIONS
-   ============================================================ */
-
-   .orange{
-    color: var(--orange);
-   }
-   .white{
-    color: var(--white);
-   }
-
-/* Page Transition */
-.page-transition {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: fixed; 
+/* OMBRE DES VIDÉOS : dessinée derrière toutes les vidéos, donc jamais sur la voisine */
+.hero__media::before, .case__media::before, .work::before, .gallery::after {
+  content: "";
+  position: absolute;
   inset: 0;
-  z-index: 99999999;
-  pointer-events: none;
-  background-color: transparent; /* Fond invisible */
-  transform: translateY(0);
-  transition: transform 0.6s cubic-bezier(0.83, 0, 0.17, 1);
-}
-
-/* Le rideau orange dont on change la largeur */
-.page-transition::before {
-  content: '';
-  position: absolute;
-  top: 0; 
-  left: 50%; /* Centrage horizontal */
-  transform: translateX(-50%); 
-  height: 100%;
-  /* On utilise une variable pour la largeur en vw */
-  width: var(--bg-width, 100vw); 
-  background-color: var(--orange); /* */
   z-index: -1;
-  transition: width 0.6s cubic-bezier(0.83, 0, 0.17, 1);
-}
-
-.page-transition p {
-  color: var(--white); /* */
-  white-space: nowrap; /* Empêche le texte de revenir à la ligne */
-}
-
-
-/* Blur Effect */
-.blur-container {
-  width: 100%; pointer-events: none;
-  height: 250px;
-  position: fixed; top: 0; z-index: 99;
-}
-.blur {
-  width: 100%; height: 100%;
-  position: absolute; top: 0;
-  border-radius: 12px;
-}
-.blur div { width: 100%; height: 100%; }
-
-@media (max-width: 768px) {
-  .blur-container { 
-    height: 150px;
-  }
-  .white{
-    color: var(--dark);
-  }
-}
-
-/* Helper Classes */
-.hidden { display: none !important; }
-.hidden-title {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0);
-  white-space: nowrap; border: 0;
-}
-
-/* Keyframes */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes fadeAndDrop {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0px); }
-  100% { opacity: 0; transform: translate(-50%, 50px) scale(0.5); filter: blur(10px); }
-}
-
-@keyframes swipeOutIn {
-  0% { transform: scaleX(1); transform-origin: right center; }
-  45% { transform: scaleX(0); transform-origin: right center; }
-  50% { transform: scaleX(0); transform-origin: left center; }
-  100% { transform: scaleX(1); transform-origin: left center; }
-}
-/*Block reveal*/
-
-/* La classe que tu mets dans ton HTML */
-.reveal-text {
-    visibility: visible; /* Évite un flash du texte brut au chargement */
-    margin: 0;
-    padding: 0;
-}
-
-.reveal-text.processed {
-    visibility: visible;
-}
-.reveal-wrapper {
-    position: relative;
-    display: inline-flex; /* Remplace "table" pour éviter les paddings fantômes */
-    align-items: center;
-    width: auto;
-    max-width: 100%;
-    overflow: hidden;
-    vertical-align: bottom;
-    margin: 0;
-}
-
-.reveal-content {
-    display: inline-block;
-    opacity: 0;
-    transform: translateY(10%);
-    will-change: transform, opacity;
-    white-space: nowrap;
-}
-
-.reveal-block {
-    position: absolute;
-    inset: 0;
-    background-color: var(--orange);
-    transform: scaleX(0);
-    transform-origin: left;
-    z-index: 10;
-    will-change: transform;
-}
-
-/* --- ACTIVATION UNIQUEMENT SUR DESKTOP + ACCESSIBILITÉ OK --- */
-@media (min-width: 1024px) {
-    .reveal-wrapper {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        overflow: hidden;
-        vertical-align: bottom;
-    }
-
-    /* Cet état sera géré par GSAP, on ne met pas d'opacity 0 ici 
-       pour éviter que le texte disparaisse si le JS plante */
-    .reveal-content {
-        display: inline-block;
-        will-change: transform, opacity;
-    }
-
-    .reveal-block {
-        position: absolute;
-        inset: 0;
-        background-color: var(--orange);
-        transform: scaleX(0);
-        transform-origin: left;
-        z-index: 10;
-    }
-}
-/* ============================================================
-   5. UI COMPONENTS (Buttons, Cursor)
-   ============================================================ */
-/* Buttons Base */
-.big-btn, .big-big-btn, .round-btn {
-  display: inline-flex;
-  align-items: center; justify-content: center;
-  background: var(--orange);
-  cursor: pointer;
-  transition: 250ms ease-in-out;
-}
-/* État final (activé par JS) */
-.big-btn.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-}
-
-.big-btn, .big-big-btn {
-  padding: 1rem 1.5rem; margin: 1rem 0;
-  border-radius: 50px;
-  color: var(--white); font-weight: 400;
-  overflow: hidden;
-}
-
-.big-big-btn {
-  padding: 1.5rem 2rem; margin: 0 1rem;
-  vertical-align: middle;
-}
-
-.round-btn {
-  width: 4rem; height: 4rem;
-  padding: 1rem; margin: 0 1rem;
-  border-radius: 50%;
-  vertical-align: middle;
-}
-
-.btn-txt {
-  position: relative; display: block;
-  overflow: hidden; line-height: 1;
-}
-
-.txt-original, .txt-hover { display: flex; }
-.txt-hover {
-  position: absolute; top: 100%; left: 0;
-}
-.btn-txt span {
-  display: inline-block;
-  transition: transform var(--transition-bezier);
-}
-
-.icon-span { padding-left: 0.2rem; display: flex; }
-.icon-btn { padding-left: 1rem; display: flex; }
-.big-txt { font-size: clamp(2em, 0.96rem + 0.18vw, 2.125rem); }
-
-/* Responsive Buttons */
-@media (max-width: 768px) {
-  .round-btn {
-    width: 2.5rem; height: 2.5rem;
-    padding: 0.8rem; margin: 0 0.5rem;
-  }
-  .big-big-btn { padding: 1rem 1.5rem; margin: 0 1rem; }
-  .big-btn { align-self: center; }
-  .big-txt { font-size: 1.2rem; }
-}
-
-/* Hover Effects (Desktop Only) */
-@media (hover: hover) {
-  .big-btn:hover, .big-big-btn:hover, .reel-btn:hover { scale: 1.02; }
-  .round-btn:hover { transform: scale(1.1) rotate(45deg); }
-  
-  .big-btn:hover .txt-original span,
-  .big-big-btn:hover .txt-original span,
-  .reel-btn:hover .txt-original span { transform: translateY(-110%); }
-  
-  .big-btn:hover .txt-hover span,
-  .big-big-btn:hover .txt-hover span,
-  .reel-btn:hover .txt-hover span { transform: translateY(-100%); }
-}
-
-/* Custom Cursor */
-.cursor {
-  position: fixed; top: 0; left: 0;
-  width: 80px; height: 80px;
-  background-color: var(--orange);
-  color: var(--white);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  pointer-events: none; 
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0);
-  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-  z-index: 9999;
-  will-change: transform;
-    transform: translateZ(0);
-}
-.cursor.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.cursor-mask {
-  width: 40px; height: 40px;
-  border-radius: 50%; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  position: relative;
-}
-.cursor-icon { display: flex; }
-@keyframes slotAnim {
-  0% { transform: translateY(0);}
-  40% { transform: translateY(-150%);} 
-  41% { transform: translateY(150%); }
-  100% { transform: translateY(0); }   
-}
-.anim-slot { animation: slotAnim 0.4s ease-in-out forwards; }
-
-@media (max-width: 1024px) {
-  .cursor, #custom-cursor { display: none !important; }
-  * { cursor: auto !important; }
-}
-/* ============================================================
-   6. HEADER & NAVIGATION
-   ============================================================ */
-header {
-  position: fixed; top: 0; left: 0;
-  width: 100%; z-index: 1000;
+  box-shadow: var(--shadow-video);
   pointer-events: none;
+  transition: opacity 300ms;
 }
+.work::before { bottom: auto; aspect-ratio: 16 / 9; }
+.gallery::after { inset-inline: var(--grid-margin); aspect-ratio: auto; height: auto; }   /* une seule ombre pour tout le groupe */
 
-nav {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 2rem 3rem; pointer-events: auto;
-}
+/* PROVISOIRE : liseré noir sur les bords de la vidéo Skool (défaut d'export).
+   Agrandie de 1 % et recoupée pile à sa taille. À supprimer quand la vidéo sera refaite. */
+video[poster*="head-guy"], img[src*="head-guy"], .player video[src*="skool"] { transform: scale(1.012); clip-path: inset(0.593%); }
 
-.navbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 2rem; padding: 0.5rem 2rem;
-  border-radius: 100px; width: fit-content;
-  margin: 2rem auto;
-  position: absolute; left: 50%;
-  transform: translateX(-50%);
-  pointer-events: auto;
-}
+/* TEXTES AU SCROLL : cachés seulement si script.js peut les afficher (voir <head>) */
+.reveal-on [data-reveal]:not(.is-revealed) { opacity: 0; }
+.word { display: inline-block; clip-path: inset(-0.12em -0.12em -0.22em); }   /* masque qui laisse passer accents et jambages */
+.word > span { display: inline-block; }
+@media print { [data-reveal] { opacity: 1 !important; } }
 
-.navbar li { list-style: none; }
+/* INTRO : tout attend caché, puis script.js lance l'enchaînement (initIntro) */
+.is-intro .lines, .is-intro .section::before, .is-intro .header, .is-intro .hero__media, .is-intro .hero .btn { opacity: 0; }
 
-/* --- SOULIGNEMENT DYNAMIQUE NAVBAR (Importé du code 1) --- */
-.nav-link { 
-  position: relative; 
-  text-decoration: none;
-  transition: color var(--transition);
-}
+/* TRANSITIONS ENTRE LES PAGES (voir js/transition.js) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.header { view-transition-name: header; }           /* le menu reste en place */
+[data-leaving] .cursor, [data-leaving] .preview, [data-leaving] .photo { visibility: hidden; }
+::view-transition { background: var(--color-bg); pointer-events: none; }   /* on peut cliquer tout de suite */
+::view-transition-group(*) { animation-duration: var(--page-duration); animation-timing-function: var(--ease-page); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-.nav-link::after {
-  content: '';
-  position: absolute; 
-  bottom: -4px; 
-  left: 0;
-  width: 100%; 
-  height: 2px;
-  border-radius: 2px;
-  background-color: var(--orange);
-  transform: scaleX(0); 
-  transform-origin: right center; 
-  transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
-}
+/* 1. La nouvelle page pousse l'ancienne et s'agrandit */
+[data-transition="forward"]::view-transition-old(root), [data-transition="forward"]::view-transition-old(media):only-child { animation: page-out var(--page-duration) var(--ease-page) both; }
+[data-transition="forward"]::view-transition-new(root) { animation: page-in var(--page-duration) var(--ease-page) both; }
+[data-transition="back"]::view-transition-old(root), [data-transition="back"]::view-transition-old(media):only-child { --way: 1; animation: page-out var(--page-duration) var(--ease-page) both; }
+[data-transition="back"]::view-transition-new(root) { --way: 1; animation: page-in var(--page-duration) var(--ease-page) both; }
+@keyframes page-out { to { transform: translateY(calc(var(--way, -1) * 100vh)); } }
+@keyframes page-in { from { transform: translateY(calc(var(--way, -1) * -100vh)) scale(var(--page-scale)); } }
 
-.nav-link.active::after { 
-  transform: scaleX(1);
-  transform-origin: left center;
-}
+/* 2. La vidéo cliquée va jusqu'à sa nouvelle place, le reste de l'ancienne page s'efface */
+[data-transition="media"]::view-transition-old(root) { z-index: 1; animation: page-fade 160ms ease-out both; }
+::view-transition-image-pair(media) { overflow: clip; }   /* rien ne dépasse du cadre pendant qu'il change de format */
+::view-transition-old(media), ::view-transition-new(media) { overflow: clip; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: none; }
+[data-transition="media"]::view-transition-old(media) { z-index: 1; animation: page-fade 300ms calc(var(--page-duration) * 0.5) ease-out both; }
+/* Menu du téléphone ouvert : il remonte et découvre la nouvelle page */
+[data-transition="menu"]::view-transition-old(root) { display: none; }
+[data-transition="menu"]::view-transition-old(header) { z-index: 1; mix-blend-mode: normal; animation: page-out var(--page-duration) var(--ease-page) both; }
+[data-transition="menu"]::view-transition-new(header) { mix-blend-mode: normal; animation: none; }
+@keyframes page-fade { to { opacity: 0; } }
 
-/* --- LOGO --- */
-.logo-text {
-  display: flex; align-items: center;
-  transition: var(--transition-slow);
-}
-.logo-text svg { margin-right: 1rem; }
-
-/* --- BOUTON CONTACT --- */
-.contact-btn {
-  display: flex; align-items: center; justify-content: center;
-  position: relative;
-  width: 50px; height: 50px;
-  background-color: var(--orange);
-  border-radius: 50px;
-  overflow: hidden;
-  transition: width var(--transition), border-radius var(--transition);
-}
-.btn-icon, .btn-text {
+/* 3. LIENS : la barre apparaît d'un coup et monte légèrement --- */
+.link { position: relative; display: inline-block; }
+.link::after {
+  content: "";
   position: absolute;
-  transition: transform var(--transition), opacity var(--transition);
-}
-.btn-icon { display: flex; align-items: center; justify-content: center; }
-.btn-text {
-  color: var(--white); white-space: nowrap;
-  opacity: 0; transform: translateY(50px);
-}
-#lottie-container { width: 2.4rem; height: 2.4rem; }
-
-/* --- THEME TOGGLE --- */
-.light_dark {
-  background: none; border: none; outline: none;
-  padding: 5px; cursor: pointer;
-  transition: var(--transition-slow);
-}
-
-/* --- HOVER EFFECTS (Desktop) --- */
-@media (hover: hover) {
-  /* Le Hover dynamique importé du code 1 */
-  .nav-link:not(.active):hover::after {
-      transform-origin: left center;
-      transform: scaleX(1);
-  }
-  .nav-link.active:hover::after {
-      animation: swipeOutIn 0.5s cubic-bezier(0.76, 0, 0.24, 1) forwards; 
-  }
-  
-  /* Reste des hovers */
-  .logo-text:hover, .light_dark:hover { transform: scale(1.05); }
-  .contact-btn:hover { width: 100px; }
-  .contact-btn:hover .btn-icon { transform: translateY(-50px); opacity: 0; }
-  .contact-btn:hover .btn-text { opacity: 1; transform: translateY(0); }
-  .nav-item:hover .arrow-icon { opacity: 0; transform: translate(10px, -10px); }
-}
-
-/* --- RESPONSIVE HEADER --- */
-@media (max-width: 768px) {
-  nav { padding: 1rem 1.5rem;}
-  
-  .navbar {
-    position: fixed; bottom: -10px; width: 90%; max-width: 380px;
-    justify-content: space-around;
-    background-color: var(--light-to-dark);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-    padding: 0.8rem 1.2rem;
-    padding-bottom: calc(0.8rem + env(safe-area-inset-bottom));
-    will-change: transform;
-    transform: translateX(-50%) translateZ(0);
-  }
-  
-  .contact-btn { width: 45px; height: 45px; }
-  .btn-icon { transform: translateY(0) !important; opacity: 1 !important; }
-  .btn-text { display: none; }
-}
-
-/* --- PRÉPARATION ANIMATION GSAP --- */
-.logo-text, 
-.nav-link, 
-.contact-btn, 
-.light_dark {
-    will-change: transform, opacity;
-}
-
-body:not(.loaded) .logo-text,
-body:not(.loaded) .nav-link,
-body:not(.loaded) .contact-btn,
-body:not(.loaded) .light_dark {
-    opacity: 0; 
-}
-
-/* ============================================================
-   7. HERO SECTION
-   ============================================================ */
-#hero {
-  height: 100vh;
-  display: flex; flex-direction: column;
-  justify-content: end; align-items: center;
-  position: relative;
-}
-
-.bg-logo-container {
-  position: fixed; top: 0; right: 0;
-  height: 100vh; width: 100vw;
-  z-index: -1; pointer-events: none;
-  overflow: hidden; display: block;
-}
-
-.bg-logo-container img {
-  position: absolute; top: 50%; right: 0;
-  height: 100%; width: auto;
-  transform: translateY(-50%);
-  transform-origin: center right;
-  object-fit: cover; object-position: center right;
-  will-change: transform;
-}
-/* Bloque le scroll pendant l'intro */
-body.is-loading {
-    overflow: hidden;
-    height: 100vh;
-}
-
-/* 2. L'overlay commence en FIXED (comme tu l'as déjà) */
-#intro-overlay {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%; /* préfère % à vw/vh ici pour éviter les bugs mobile */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    will-change: transform; /* Optimisation pour le parallax */
-}
-#intro-overlay.is-scrollable {
-    position: absolute;
-}
-
-.hyperspace-container {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none
-}
-
-.flash-img {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    object-fit: cover;
-    display: none; /* CACHÉ PAR DÉFAUT */
-    z-index: 1;
-}
-.intro-txt {
-    position: relative;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* FLUID CSS : Passe de 1.5rem (mobile) à 4.05rem (desktop) progressivement */
-    padding: 0 clamp(1.5rem, 5vw, 4.05rem);
-    box-sizing: border-box; /* Indispensable pour que le padding ne dépasse pas 100% */
-}
-.intro-name, .intro-job, .intro-about, .line {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(10px);
-    display: none; 
-}
-
-.intro-name {
-    display: block;
-    /* FLUIDE : Ajusté pour être lisible sur mobile */
-    font-size: clamp(0.85rem, 1.5vw, 1rem);
-    letter-spacing: 0.05em; /* Ajout léger pour le style "Label" */
-    opacity: 0;
-    filter: blur(15px);
-    transform: translateY(20px);
-}
-
-.intro-job {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(10px);
-}
-.intro-name, 
-.intro-job {
-    width: 100%;
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-    
-    /* Si tes éléments sont en position absolue, ajoute aussi ceci : */
-    left: 0;
-    right: 0;
-}
-.intro-about{
-  width: 100%;
+  inset: auto 0 calc(var(--link-bar-offset) * -1);
+  height: var(--link-bar-size);
+  background: var(--link-bar-color);
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(20px); 
 }
-.about-row {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    
-    flex-wrap: wrap; 
-    gap: 2rem; 
-}
-.hero-btn-div {
-    width: 100%;
-    display: block;
-}
+.link:focus-visible::after, .link.is-on::after { opacity: 1; }
+.link:focus-visible::after { animation: bar-rise var(--link-bar-duration) var(--ease-out); }
+@media (hover: hover) and (min-width: 1025px) { .link:hover::after { opacity: 1; animation: bar-rise var(--link-bar-duration) var(--ease-out); } }
+@keyframes bar-rise { from { transform: translateY(var(--link-bar-rise)); } }
 
-.hero-btn {
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(5px);
-  display: inline-flex;
+/* Bulle « Copied », à droite de l'e-mail */
+.copied {
+  position: absolute;
+  left: calc(100% + var(--space-2));
+  top: 50%;
+  z-index: 3;
+  display: flex;
   align-items: center;
-  justify-content: center; 
-  gap: 1rem; 
-  padding: 0.5rem 0.5rem 0.5rem 1.5rem; 
-  border-radius: 50px;
-  background-color: var(--orange);
-  color: var(--white);
-  font-weight: 400;
-  cursor: pointer;
-  overflow: hidden;
-  transition: 
-    opacity 0.8s ease-out, 
-    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), 
-    filter 0.8s ease-out,
-    scale 250ms ease-in-out; 
-  will-change: transform, opacity;
-}
-.icon-span { 
-  margin-left: 0; 
-  border-radius: 50%; 
-  width: 2.3rem; 
-  height: 2.3rem;
-  display: flex; 
-  justify-content: center;
-  align-items: center;
-  background-color: var(--white);
-  color: var(--orange); 
-  flex-shrink: 0; 
-}
-.modal-div {
-    width: 100%;
-    display: block;
-    margin-top: 2rem;
-}
-.about-txt {
-    text-align: left;
-    font-size: clamp(1.35rem, 2vw + 1rem, 2rem);
-    line-height: 1.4;
-    margin-bottom: 16px;
-    
-    flex: 1 1 300px; 
-    max-width: 50ch;
-    width: 100%; 
-}
-.about-txt span {
-    display: inline-block;
-    white-space: nowrap;
-    margin-right: 0.25em; 
-}
-.about-txt span:last-child {
-    margin-right: 0;
-}
-
-.location-clock {
-    display: inline-flex; align-items: center; gap: 4px; 
-    text-decoration: none; color: var(--dark-to-light); transition: opacity 0.3s ease;
-}
-
-.location-clock:hover { opacity: 0.6; }
-.pulse-dot {
-    width: 12px;
-    height: 12px;
-    background-color: var(--orange);
-    border-radius: 50%;
-    position: relative;
-}
-
-.pulse-dot::before {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%; height: 100%;
-    background-color: inherit;
-    border-radius: 50%;
-    z-index: -1;
-    opacity: 0.7;
-    animation: pulse-animation 2s infinite ease-out;
-}
-
-/*------------------------*/
-       /*Hero-reel*/
-/*------------------------*/
-.hero-reel-bg {
-    position: fixed; 
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    z-index: 55; 
-    display: none; 
-    pointer-events: none; 
-}
-
-.hero-reel-bg.is-active {
-    pointer-events: auto; 
-    background-color: none; 
-}
-
-.hero-reel-video {
-    position: absolute;
-    object-fit: cover;
-    will-change: top, left, width, height;
-    cursor: pointer; 
-}
-
-.reel-btn {
-    position: absolute;
-    top: 50%;
-    margin-top: -24px; 
-    z-index: 950;
-    display: flex; align-items: center; gap: 12px;
-    padding: 8px 8px 8px 16px;
-    border-radius: 50px;
-    background-color: var(--orange); color: var(--white);
-    border: none; cursor: pointer;
-    font-family: var(--font-main);
-    opacity: 0; visibility: hidden;
-}
-
-.reel-mute-btn { left: 3rem; }
-.reel-close-btn { right: 3rem; flex-direction: row-reverse; padding: 8px 16px 8px 8px; }
-
-.reel-btn-icon {
-    width: 32px; height: 32px; border-radius: 50%;
-    background-color: var(--white); color: var(--orange);
-    display: flex; align-items: center; justify-content: center;
-}
-@media (max-width: 768px) {
-    
-    /* 1. On prépare le terrain sur le conteneur de base (point de départ et durée) */
-    .hero-reel-bg {
-        backdrop-filter: blur(0px);
-        -webkit-backdrop-filter: blur(0px);
-        transition: backdrop-filter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                    -webkit-backdrop-filter 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    /* 2. On applique le flou ciblé */
-    .hero-reel-bg.is-active {
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px); /* Indispensable pour iPhone/Safari */
-    }
-
-    /* 3. Comportement de la vidéo */
-    .hero-reel-bg.is-active .hero-reel-video {
-        object-fit: contain !important;
-    }
-
-    /* 4. Placement des boutons */
-    .reel-mute-btn { 
-        left: 1.5rem; 
-        bottom: auto;
-        top: calc(50vh + 28vw + 1.5rem); 
-        margin-top: 0; 
-    }
-    
-    .reel-close-btn { 
-        right: 1.5rem; 
-        bottom: auto;
-        top: calc(50vh + 28vw + 1.5rem); 
-        margin-top: 0; 
-    }
-}
-/*------------------------*/
-@media (max-width: 1024px) {
-    #hero {
-  height: 60vh;
-}
-}
-@media (max-width: 768px) {
-    #hero {
-  height: 85vh;
-}
-    .about-row {
-        flex-direction: column;
-        height: 100px;
-        gap: 1rem;
-    }
-    
-    .about-txt {
-        max-width: 100%; /* Utilise toute la largeur */
-        text-align: left;
-    }    
-    .intro-txt {
-        align-items: flex-start; 
-        text-align: left; /* Pour que le texte à l'intérieur se centre */
-    }
-    .hero-btn{
-      margin-top: 4rem;
-    }
-    .modal-div {
-        display: flex;
-        justify-content: center;
-        margin-top: 3rem;
-    }
-    .location-clock{
-      display: none;
-      visibility: hidden;
-    }
-    
-    /* Si tu veux que le nom/job reste centré, retire la ligne ci-dessus */
-}
-/* ============================================================
-   9. WORK SECTION & VIDEOS
-   ============================================================ */
-#work {
-  display: flex; flex-direction: column; align-items: center;
-  position: relative;
-  z-index: 60; /* Devant le hero et l'image qui descend */
-  
-  /* C'est ici que la magie opère : */
-  /* On tire la section vers le haut de 25% de l'écran */
-  margin-top: -15vh; 
-  
-  background-color: transparent;
-  pointer-events: none; /* Laisse le scroll se faire */
-}
-
-/* On réactive les clics sur les contenus du work */
-#work > * {
-    pointer-events: auto;
-}
-.selected-work{
-  margin-top: 6rem;
-  margin-bottom: -8rem;
-}
-.work-header {
-  display: flex; flex-direction: column; align-items: center;
-  margin-bottom: -6rem;
-}
-
-.work-txt { font-weight: 400; }
-.work-txt2 { font-family: 'hanken-italic'; }
-
-.videos-wrapper {
-  position: relative;
-  transform-origin: center top; 
-  will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-  z-index: 999;
-  opacity: 0; /* Caché au départ */
-    visibility: hidden;
-}
-
-.video1, .video2-3, .video4, .work-video{
-  scroll-snap-align: center;
-  position: relative;
-  width: 100%; height: 100vh; 
-  display: flex; justify-content: center; align-items: center;
-}
-.video4{
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-}
-
-video {
-  width: 100vw; height: 100vh;
-  object-fit: cover;
-}
-
-.video-overlay {
-  position: absolute; inset: 0; z-index: 3;
-  pointer-events: none !important;
-}
-
-.video-overlay h3, .video-overlay p {
-  position: absolute; bottom: 0; left: 0;
-  padding: 3rem; margin: 0;
-  line-height: 1.5; color: var(--dark);
-}
-
-/* Sommaire & Scroll Indicators */
-
-
-
-/* --- CONTAINER GLOBAL (Tes réglages d'origine) --- */
-#video-cursor-preview {
-    position: fixed; 
-    top: 0; left: 0;
-    width: 300px; height: 180px; 
-    aspect-ratio: 16/9;
-    border-radius: 10px;
-    z-index: 9999; 
-    pointer-events: none;
-    overflow: hidden;
-    background-color: #000;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-
-    /* ÉTAT INITIAL (Caché + Petit + Décalé au dessus à gauche du curseur) */
-    opacity: 0;
-    visibility: hidden;
-    transform: translate(-110%, -110%) scale(0.5);
-    transform-origin: bottom right;
-
-    /* Animation du Pop */
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                opacity 0.2s ease, 
-                visibility 0.2s ease;
-                
-    will-change: transform, left, top;
-}
-
-#video-cursor-preview.active {
-    opacity: 1; 
-    visibility: visible;
-    /* ÉTAT FINAL (Taille normale) */
-    transform: translate(-110%, -110%) scale(1);
-}
-
-/* Gestion Image/Vidéo (Ta demande précédente) */
-#video-cursor-preview img, #video-cursor-preview video {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;
-}
-#video-cursor-preview img { z-index: 1; }
-#video-cursor-preview video { z-index: 2; opacity: 0; transition: opacity 0.3s ease; }
-#video-cursor-preview video.is-playing { opacity: 1; }
-
-
-
-
-
-.sommaire-wrapper {
-  position: absolute; right: 0; top: 0;
-  height: 100%; z-index: 99999999;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border-radius: var(--radius);
+  line-height: var(--leading-text);
+  white-space: nowrap;
   pointer-events: none;
-}
-.sommaire-div {
-  position: sticky; top: 0;
-  display: flex; justify-content: center; align-items: center;
-  width: 100%; height: 25%;
-}
-.sommaire {
-  top: 50%; right: 0; z-index: 9999;
-  display: flex; justify-content: center;
-  transform: translateY(-50%);
-}
-.scroll-indicators {
-  position: relative; right: 1rem;
-  display: flex; flex-direction: column; align-items: end;
-}
-.indicator-click { padding: 10px 0px 10px 15px; }
-.indicator {
-  width: 15px; height: 2px;
-  background-color: var(--dark);
-  border-radius: 2px;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-  will-change: transform;
-    transform: translateZ(0);
-}
-.indicator-click:hover .indicator:not(.active) { width: 20px; }
-.indicator.active { width: 30px; background-color: var(--orange); }
-
-.work-btn{
-  writing-mode: vertical-rl; 
-  text-orientation: mixed;
-  outline: none;
-  border: none;
-  background: none;
-  opacity: 1;
-  font-size: 16px;
-  letter-spacing: 2px;
-  transition: var(--transition);
-  will-change: transform;
-}
-
-.work-btn:hover{
-  color: var(--orange);
-  transform: translateY(3px);
-}
-
-/* Responsive Work Section */
-@media (max-width: 1024px) {
-  .work-header { margin-bottom: 3rem; }
-  
-  .scroll-indicators { display: none !important; }
-
-  .video1, .video2-3, .video4, .work-video {
-    display: flex !important;       
-    flex-direction: column !important;
-    aspect-ratio: auto !important;  
-    height: auto !important;       
-    transform: none !important;     
-    margin-bottom: 4rem;
-  }
-  .video1 video, .video2-3 video, .video4 video, .work-video video {
-    order: 1; position: relative; width: 100%; height: auto;
-  }
-  .video-overlay {
-    order: 2; position: relative !important;
-    margin-top: 2rem; margin-left: 2rem;
-    pointer-events: auto !important;
-  }
-  .video-overlay h3, .video-overlay p {
-    position: relative !important; padding: 0 !important; margin: 0 !important;
-    inset: auto !important; color: var(--dark-to-light) !important; 
-    text-align: left;
-  }
-}
-
-@media (max-width: 768px) {
-  .work-header { margin-bottom: -5rem; }
-  .video-overlay { margin-top: 0.5rem; margin-left: 0.5rem; }
-  .video4{ box-shadow: none;}
-  .work-btn{display: none;}
-}
-
-/* ============================================================
-   10. MODAL & PREVIEW
-   ============================================================ */
-/* Video Hover Preview */
-.video-preview {
-  position: fixed; top: 0; left: 0;
-  width: 300px; height: 180px; aspect-ratio: 16/9;
-  border-radius: 10px;
-  transform: translate(-110%, -110%) scale(0.5); 
-  transform-origin: bottom right; 
-  visibility: hidden; pointer-events: none;
-  z-index: 9999; opacity: 0;
-  transition: transform var(--transition-bezier),
-              opacity var(--transition-bezier),
-              visibility var(--transition-bezier);
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-  will-change: transform;
-    transform: translateZ(0);
-}
-.video-preview.active {
-  opacity: 1; visibility: visible;
-  transform: translate(-110%, -110%) scale(1);
-}
-.video-preview video {
-  width: 100%; height: 100%;
-  object-fit: cover; display: block;
-}
-
-/* Modal */
-#modal {
-  z-index: 99999;
-  position: fixed; inset: 0;
-  display: flex; justify-content: center; align-items: center;
-  backdrop-filter: blur(15px);
-  opacity: 0; 
+  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
+  transform: translate(-8px, -50%) scale(0.9);
+  transform-origin: 0 50%;
+  transition: opacity 200ms, transform 200ms, visibility 0s 200ms;
+}
+.copied svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.copied.is-visible { opacity: 1; visibility: visible; transform: translate(0, -50%); transition: opacity 150ms, transform var(--copied-duration) var(--ease-out), visibility 0s; }
+.copied.is-visible svg { stroke-dashoffset: 0; transition: stroke-dashoffset 350ms 150ms var(--ease-out); }
+
+/* 4. BOUTONS : les lettres roulent au survol ------------------- */
+.btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--btn-padding);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border-radius: var(--btn-radius);
+  transition: background-color 250ms;
+}
+.btn--lg { height: var(--btn-height-lg); padding: var(--btn-padding-lg); font-size: var(--text-btn-lg); }
+.btn--lg .icon { font-size: 0.75em; }
+/* Grand bouton du footer, large comme toute la grille */
+.btn--giant { height: var(--cta-height); padding: 0 var(--grid-inset); font-size: var(--text-giant); letter-spacing: -0.04em; line-height: 1.2; }
+.btn--giant .icon { font-size: 0.8em; transition: transform var(--arrow-duration) var(--ease-out); }
+@media (hover: hover) and (min-width: 1025px) { .btn--giant:hover .icon { transform: translateX(calc(var(--arrow-back) * -1)); } }   /* la flèche recule */
+.btn--giant > :first-child { margin-left: -0.07em; }   /* bord visible du L aligné sur les textes de la colonne */
+.btn--icon { flex: none; width: var(--btn-icon-size); height: var(--btn-icon-size); padding: 0; justify-content: center; }
+.btn--icon .icon { width: 100%; height: 100%; }
+.btn--fit { width: auto; gap: var(--space-3); }
+.btn__side { display: flex; align-items: center; gap: var(--space-2); }
+.btn:focus-visible { outline-color: var(--color-ink); }
+
+/* Créé par script.js : deux lignes identiques, l'une sous l'autre */
+.roll { position: relative; display: block; overflow: hidden; }
+.roll__line { display: flex; }
+.roll__line:last-child { position: absolute; inset: 100% auto auto 0; }
+.roll__line span { transition: transform var(--btn-roll-duration) var(--ease-roll); transition-delay: calc(var(--i) * var(--btn-roll-stagger)); }
+
+@media (hover: hover) and (min-width: 1025px) {
+  .btn:hover .roll__line span { transform: translateY(-100%); }
 }
 
-@media (max-width: 768px) {
-    #modal { backdrop-filter: none; background-color: rgba(0,0,0,0.95); }
+/* 5. HEADER --------------------------------------------------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--grid-margin);
+  pointer-events: none;
+  /* script.js le passe au-dessus du lecteur (popover) : on annule le style que le navigateur ajoute */
+  width: 100%; height: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
 }
+.header > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: var(--space-2); }
+.brand__logo { width: var(--logo-width); aspect-ratio: 4 / 3; background: var(--color-accent); mask: url("data:image/svg+xml,%3Csvg width='24' height='18' viewBox='0 0 24 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7.93652 10.083C7.93652 14.4466 4.37459 18 0 18V7.91602C0.000197714 3.55259 3.56206 0 7.93652 0V10.083ZM15.7109 0C20.0854 0 23.6473 3.55259 23.6475 7.91602V18C19.2729 18 15.7109 14.4466 15.7109 10.083V0ZM9.57715 0C12.068 0.00790912 14.0849 2.0244 14.085 4.49609C14.085 6.97273 12.06 8.99219 9.57715 8.99219V0Z' fill='%23F27557'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: url("data:image/svg+xml,%3Csvg width='24' height='18' viewBox='0 0 24 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7.93652 10.083C7.93652 14.4466 4.37459 18 0 18V7.91602C0.000197714 3.55259 3.56206 0 7.93652 0V10.083ZM15.7109 0C20.0854 0 23.6473 3.55259 23.6475 7.91602V18C19.2729 18 15.7109 14.4466 15.7109 10.083V0ZM9.57715 0C12.068 0.00790912 14.0849 2.0244 14.085 4.49609C14.085 6.97273 12.06 8.99219 9.57715 8.99219V0Z' fill='%23F27557'/%3E%3C/svg%3E") center / contain no-repeat; }
+.nav { display: flex; gap: var(--space-3); }
+.burger { display: none; }                           /* téléphone seulement, voir partie 13 */
+/* Flou progressif sous le menu : cinq bandes, de plus en plus fortes vers le haut.
+   Chaque bande ne couvre que sa zone, pour rester léger. */
+.nav-blur { position: fixed; inset: 0 0 auto; z-index: 9; height: var(--nav-blur-height); pointer-events: none; }
+/* 8 couches superposées, chacune sur toute la hauteur : de la plus légère (en bas) à la plus forte (en haut) */
+.nav-blur i { position: absolute; inset: 0; view-transition-class: nav-blur; }
+.nav-blur i, ::view-transition-group(*.nav-blur) {
+  --from: calc(var(--n) * 12.5%);
+  --mask: linear-gradient(to top, transparent var(--from), #000 calc(var(--from) + 12.5%), #000 calc(var(--from) + 25%), var(--end, transparent) calc(var(--from) + 37.5%));
+  backdrop-filter: blur(calc(var(--blur) * var(--nav-blur))) !important;
+  -webkit-backdrop-filter: blur(calc(var(--blur) * var(--nav-blur))) !important;
+  mask-image: var(--mask);
+  -webkit-mask-image: var(--mask);
+}
+/* Entre deux pages, le flou reste fixe en haut : la page glisse dessous */
+::view-transition-group(*.nav-blur) { animation: none; }
+::view-transition-image-pair(*.nav-blur) { display: none; }
+.nav-blur i:nth-child(1) { view-transition-name: nav-blur-1; }
+.nav-blur i:nth-child(1), ::view-transition-group(nav-blur-1) { --n: 0; --blur: 0.5px; }
+.nav-blur i:nth-child(2) { view-transition-name: nav-blur-2; }
+.nav-blur i:nth-child(2), ::view-transition-group(nav-blur-2) { --n: 1; --blur: 0.5625px; }
+.nav-blur i:nth-child(3) { view-transition-name: nav-blur-3; }
+.nav-blur i:nth-child(3), ::view-transition-group(nav-blur-3) { --n: 2; --blur: 1.125px; }
+.nav-blur i:nth-child(4) { view-transition-name: nav-blur-4; }
+.nav-blur i:nth-child(4), ::view-transition-group(nav-blur-4) { --n: 3; --blur: 2.25px; }
+.nav-blur i:nth-child(5) { view-transition-name: nav-blur-5; }
+.nav-blur i:nth-child(5), ::view-transition-group(nav-blur-5) { --n: 4; --blur: 4.5px; }
+.nav-blur i:nth-child(6) { view-transition-name: nav-blur-6; }
+.nav-blur i:nth-child(6), ::view-transition-group(nav-blur-6) { --n: 5; --blur: 9px; }
+.nav-blur i:nth-child(7) { view-transition-name: nav-blur-7; }
+.nav-blur i:nth-child(7), ::view-transition-group(nav-blur-7) { --n: 6; --blur: 18px; --end: #000; }
+.nav-blur i:nth-child(8) { view-transition-name: nav-blur-8; }
+.nav-blur i:nth-child(8), ::view-transition-group(nav-blur-8) { --n: 7; --blur: 36px; --end: #000; }
+/* Couleur choisie par script.js selon l'image placée derrière */
+[data-tone="light"] { color: var(--color-bg); }
+[data-tone="dark"] { color: var(--color-ink); }
 
-/* QUAND LE MODAL EST OUVERT (Target) */
-#modal:target { 
-  opacity: 1; 
-  visibility: visible; 
-}
-
-/* La fenêtre contenant la vidéo */
-.modal-window {
-  position: relative; 
-  width: auto; 
-  max-width: 90vw; 
-  max-height: 80vh;
-  aspect-ratio: 16 / 9;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-  
-  opacity: 0;
-  transform: translateY(40px) scale(0.96);
-  /* L'animation d'arrivée (Spring/Elastic doux) */
-  transition: opacity 0.5s ease, transform 0.5s ease-out;
-  
-  will-change: transform, opacity;
-}
-
-/* QUAND LE MODAL EST OUVERT -> La fenêtre monte */
-#modal:target .modal-window {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Contenu Vidéo */
-.modal-window .custom-player, .modal-window video {
-  width: 100%; height: 100%; display: block; 
-}
-.modal-window video { object-fit: cover; }
-
-/* Bouton Fermer */
-.modal-close {
-  z-index: 100; position: absolute; top: 15px; right: 15px;
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  background-color: var(--orange);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-  cursor: pointer;
-  
-  opacity: 0; transform: scale(0);
-}
-
-#modal:target .modal-close {
-  opacity: 1; transform: scale(1);
-}
-
-.modal-close:hover { 
-  transform: scale(1.1) rotate(90deg) !important; 
-}
-/* ============================================================
-   11. CUSTOM VIDEO PLAYER
-   ============================================================ */
-.custom-player {
-  position: relative; overflow: hidden;
-}
-.custom-player:not(.paused):not(.user-active) { cursor: auto; }
-.custom-player:not(.paused):not(.user-active) .custom-controls { pointer-events: none !important; }
-
-.custom-controls {
-  position: absolute; bottom: 20px; left: 50%;
-  transform: translateX(-50%) translateY(10px);
-  width: 95%;
-  display: flex; align-items: center; gap: 16px;
-  z-index: 20; opacity: 0;
-  pointer-events: none !important;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.custom-player.paused .custom-controls,
-.custom-player.user-active .custom-controls {
-  opacity: 1; pointer-events: auto !important;
-  transform: translateX(-50%) translateY(0);
-}
-
-.center-play-btn {
-  position: absolute; 
-  top: 50%; 
-  left: 50%;
-  transform: translate(-50%, -50%) scale(1);
-  width: 60px; 
-  height: 60px;
-  background: var(--orange);
-  border-radius: 50%; 
-  border: none;
-  padding: 0; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center;
-  color: var(--white); 
-  cursor: pointer;
-  z-index: 10; 
-  
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s ease;
-  
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-  
-  will-change: transform;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-.center-play-btn:hover {
-  transform: translate(-50%, -50%) scale(1.15); 
-}
-
-.center-play-btn svg { 
-  width: 22px; 
-  height: 22px; 
-  fill: currentColor;
-  display: block;
+/* Carré qui suit la souris avec un léger retard */
+.cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 20;
   pointer-events: none;
 }
-
-.custom-player.playing .center-play-btn,
-.custom-player.playing .video-overlay {
-  opacity: 0; pointer-events: none;
+.cursor__box {
+  display: grid;
+  place-items: center;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  margin: var(--cursor-offset);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 0 0;
+  transition: opacity 300ms, transform 300ms var(--ease-out);
+}
+.cursor.is-visible .cursor__box { opacity: 1; transform: none; }
+.cursor .icon { display: block; width: var(--cursor-icon); height: var(--cursor-icon); }
+.cursor .icon.is-new { animation: cursor-slot 400ms ease-in-out; }
+@keyframes cursor-slot {
+  40% { transform: translateY(-150%); }
+  41% { transform: translateY(150%); }
 }
 
-.left-pill, .right-pill, .time-display {
-  display: flex; justify-content: center; align-items: center;
-  background-color: var(--orange);
-  border-radius: 100px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
+/* 6. HERO ----------------------------------------------------- */
+.hero__intro { display: flex; flex-direction: column; justify-content: flex-end; min-height: max(var(--hero-space), 14rem); }
+.hero__title { padding-inline: var(--grid-inset); font-size: var(--text-hero); font-weight: 400; max-width: 28em; }
+.hero__media { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.hero__end { display: none; }
+
+.hero.is-ended .hero__intro, .hero.is-ended .hero__media { display: none; }
+.hero.is-ended::before { mask-image: none; -webkit-mask-image: none; }
+/* Écran de fin : la phrase, le grand bouton, et la moitié haute de « Selected work » en bas de l'écran */
+.hero.is-ended { --end-gap: 17svh; z-index: 1; margin-bottom: calc(var(--end-gap) - var(--section-gap)); }
+.hero.is-ended .hero__end {
+  display: grid;
+  align-content: end;
+  align-items: baseline;
+  row-gap: 1.5rem;
+  min-height: calc(100svh - var(--end-gap) - var(--text-giant) * 0.4);
+  padding-top: 7rem;
+}
+.hero__end p { grid-column: 1 / -1; grid-row: 1; padding-left: var(--grid-inset); white-space: nowrap; }
+.hero__end .btn { grid-column: 1 / -1; overflow: clip; }
+.hero__replay { grid-column: -2 / -1; grid-row: 1; justify-self: end; margin-right: var(--grid-inset); }
+
+.section-title { padding-top: var(--section-gap); padding-bottom: var(--space-4); overflow: clip; }
+
+/* Le titre reste en place pendant que la première vidéo passe par-dessus.
+   Le bloc le retient sur un écran de hauteur, sans décaler la suite de la page. */
+.title-track { margin-bottom: -100svh; }
+.title-track::after { content: ""; display: block; height: 100svh; }
+.title-track .section-title { position: sticky; top: var(--title-stick); }
+
+/* 7. LECTEUR -------------------------------------------------- */
+.player {
+  width: 100vw; height: 100dvh;
+  max-width: none; max-height: none;
+  border: 0;
+  background: none;
+  color: var(--color-bg);
+  overflow: hidden;
+}
+.player::backdrop { background: none; }
+.player__bg { display: none; }
+/* Le cadre 16:9 part de la vidéo de la page et grandit jusqu'à remplir l'écran : ce qui dépasse est coupé */
+.player__frame {
+  --width: max(100vw, 100dvh * 16 / 9);
+  position: absolute;
+  left: calc(50% - var(--width) / 2);
+  top: calc(50% - var(--width) * 9 / 32);
+  width: var(--width);
+  aspect-ratio: 16 / 9;
+  background: var(--color-screen);
+  transform-origin: 0 0;
   will-change: transform;
-    transform: translateZ(0);
 }
-.left-pill { padding: 10px; }
-.right-pill { gap: 16px; padding: 10px 20px; }
-
-.ctrl-btn {
-  display: flex; justify-content: center; align-items: center;
-  width: 40px; height: 40px;
-  background: none; border: none;
-  color: var(--white); cursor: pointer;
-  transition: var(--transition-slow);
+/* Écran trop éloigné du 16:9 (téléphone vertical, tablette) : vidéo entière sur le fond du site */
+@media (max-aspect-ratio: 3 / 2), (min-aspect-ratio: 22 / 10) {
+  .player__frame { --width: min(100vw, 100dvh * 16 / 9); }
+  .player__bg { display: block; position: absolute; inset: 0; background: var(--color-bg); }
+  .player__track { --track: var(--color-line); }
 }
-.ctrl-btn:hover { transform: scale(1.1); }
-.ctrl-btn svg { width: 16px; height: 16px; fill: currentColor; }
-
-.time-display {
-  font-size: 0.9rem; white-space: nowrap; min-width: auto;
-  padding: 10px 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.585);
-  will-change: transform;
-    transform: translateZ(0);
-  color: var(--white);
+/* Tablette et téléphone, quel que soit le sens : la vidéo n'est jamais coupée */
+@media (max-width: 1024px), (hover: none) {
+  .player__frame { --width: min(100vw, 100dvh * 16 / 9); }
+  .player__bg { display: block; position: absolute; inset: 0; background: var(--color-bg); }
+  .player__track { --track: var(--color-line); }
 }
-
-.progress-container {
-  flex-grow: 1; height: 4px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 10px; cursor: pointer;
-  position: relative; overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.327);
-  will-change: transform;
-    transform: translateZ(0);
+.player__frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.player__still { pointer-events: none; }
+.player__close { position: absolute; top: var(--space-4); right: var(--grid-margin); }
+.player__bar {
+  position: absolute;
+  inset: auto var(--grid-margin) var(--space-4);
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
 }
-.progress-filled {
-  height: 100%; width: 0%;
-  background: var(--orange); border-radius: 10px;
-}
-.volume-btn svg, .fs-btn svg { width: 20px; height: auto; fill: none; }
-
-/* Fullscreen Styles */
-.custom-player:fullscreen,
-.custom-player:-webkit-full-screen {
-  width: auto !important; height: 100vh !important;
-  max-height: 100% !important; margin: 0 !important;
-  padding: 0 !important; border-radius: 0 !important;
-  background-color: var(--dark);
-  display: flex; flex-direction: column;
-  justify-content: center; align-items: center;
-}
-.custom-player:fullscreen video,
-.custom-player:-webkit-full-screen video {
-  width: auto !important; height: 100% !important;
-  object-fit: contain !important; 
-}
-.custom-player:fullscreen .custom-controls,
-.custom-player:-webkit-full-screen .custom-controls {
-  bottom: 30px; width: 90%; z-index: 2147483647;
-}
-
-/* Responsive Player (Mobile) */
-@media (max-width: 768px) {
-  .custom-controls { bottom: 10px; width: 95%; }
-  .left-pill, .volume-btn { display: none; }
-  .right-pill { width: 35px; height: 35px; padding: 5px 5px; }
-  .time-display { font-size: 0.7rem; }
-  .volume-btn svg, .fs-btn svg { width: 15px; }
-}
-
-/* ============================================================
-   12. CTA & FOOTER
-   ============================================================ */
-.cta {
-  text-align: center; line-height: 1.5; 
-  margin-top: 8rem;
-  
-}
-
-footer {
-  display: flex; 
-  justify-content: space-between; 
-  align-items: flex-end; /* Aligné en bas pour le style magazine */
-  flex-wrap: wrap; /* Important : permet de passer à la ligne sur tablette */
-  gap: 2rem; /* Espace entre le bloc gauche et droite si ça wrap */
-  margin: 3rem; /* Marges desktop */
-  padding-top: 12rem; /* Un peu d'air au dessus */
-}
-
-/* Container des liens réseaux */
-.rsn {
-  display: flex; 
-  align-items: center; 
-  gap: 10px;
-  /* Pas de margin-bottom ici, on gère l'espacement via le footer gap */
-}
-
-.rsn a {
-  position: relative; 
-  padding-bottom: 2px;
-  display: inline-block;
-  color: var(--dark-to-light); /* Assure-toi que la couleur est bonne */
-}
-
-/* Ton animation de survol (Inchangée, elle est top) */
-.rsn a::after {
-  content: '';
-  position: absolute; 
-  bottom: 0; 
-  left: 0;
-  width: 100%; 
-  height: 2px;
-  border-radius: 2px; 
-  background-color: var(--orange);
-  
-  /* CHANGEMENT ICI : On le cache par défaut */
-  transform: scaleX(1); 
-  transform-origin: left center;
-}
-.rsn a:hover::after {
-  animation: swipeOutIn 0.4s ease-in-out forwards;
-}
-.rsn a .revealed::after {
-  transform: scaleX(1);
-  transition: transform 0.6s ease-out;
-}
-
-/* 3. Animation au Hover */
-/* On cible .revealed pour éviter que l'anim se lance pendant le chargement */
-.rsn a.revealed:hover::after {
-  animation: swipeOutIn 0.4s ease-in-out forwards;
-}
-
-/* Bouton Copy & Legal */
-.btn-copy {
-  font-size: clamp(1rem, 0.96rem + 0.18vw, 1.2rem);
-  font-weight: 400; 
-  background: none; border: none; outline: none;
+.player__time { background: var(--btn-bg); color: var(--btn-text); padding: var(--btn-padding); font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; border-radius: var(--btn-radius); }
+/* Les commandes entrent et sortent en glissant : croix par le haut, barre par le bas */
+.player__close, .player__bar { transition: transform var(--player-slide) var(--ease-out); }
+.player.is-moving .player__close, .player.is-idle .player__close:not(:focus-visible) { transform: translateY(calc(-100% - var(--space-5))); }
+.player.is-moving .player__bar, .player.is-idle .player__bar:not(:has(:focus-visible)) { transform: translateY(calc(100% + var(--space-5))); }
+.player.is-moving .player__close, .player.is-moving .player__bar { pointer-events: none; }
+.player.is-idle { cursor: none; }
+/* Barre : ligne, point, et champ invisible par-dessus pour la souris et le clavier */
+.player__seek { position: relative; flex: 1; min-width: 0; margin-inline: var(--space-2); }
+.player__seek input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  appearance: none; -webkit-appearance: none;
+  background: none;
   cursor: pointer;
-  color: var(--dark-to-light);
-  padding-top: 10px;
+  touch-action: none;
 }
-.copyright{
-  font-family: var(--font-main);
-  color: var(--dark-to-light);
-  font-weight: 300;
+.player__seek input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 100%; background: none; }
+.player__seek input::-moz-range-thumb { width: 1px; height: 100%; border: 0; background: none; }
+.player__track { position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--track, var(--color-bg)); box-shadow: var(--player-shadow); transition: transform 200ms var(--ease-out); }
+.player__done { position: absolute; inset: 0; background: var(--color-accent); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+.player__dot { position: absolute; left: 0; top: 50%; will-change: transform; }
+.player__dot::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--player-dot) / -2) auto auto calc(var(--player-dot) / -2);
+  width: var(--player-dot); height: var(--player-dot);
+  background: var(--color-accent);
+  border-radius: 50%;
+  transition: transform 200ms var(--ease-out);
+}
+/* Miniature et temps à l'endroit survolé */
+.player__thumb {
+  position: absolute;
+  left: 0; bottom: calc(100% + var(--space-2));
+  width: var(--player-thumb);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.player__pop {
+  display: grid; justify-items: center; gap: var(--space-1);
+  opacity: 0;
+  transform: translateY(var(--space-3)) scale(0.4);
+  transform-origin: 50% 100%;
+  transition: transform 350ms var(--ease-out), opacity 120ms;
+}
+.player__seek.is-hover .player__pop { opacity: 1; transform: none; }
+.player__seek.is-hover .player__track { transform: scaleY(2); }
+.player__seek.is-hover .player__dot::before { transform: scale(1.3); }
+.player__image { width: 100%; aspect-ratio: 16 / 9; background: var(--color-screen) no-repeat; box-shadow: var(--player-shadow); overflow: hidden; }
+.player__image video { width: 100%; height: 100%; }
+.player__pop > span { padding: 0 var(--space-1); background: var(--btn-bg); color: var(--btn-text); }
+
+/* Croix : glisse vers le haut au survol, comme les lettres des boutons */
+.player__close { overflow: hidden; }
+.icon-roll { position: absolute; inset: 0; transition: transform var(--btn-roll-duration) var(--ease-roll); }
+.icon-roll > * { display: block; }
+@media (hover: hover) and (min-width: 1025px) { .player__close:hover .icon-roll { transform: translateY(-100%); } }
+/* Play ↔ pause : deux moitiés de triangle deviennent deux barres */
+.icon-play { position: absolute; inset: 0; }
+.icon-play::before, .icon-play::after { content: ""; position: absolute; inset: 0; background: currentColor; transition: clip-path 300ms var(--ease-roll); }
+.icon-play::before { clip-path: polygon(32% 26%, 44% 26%, 44% 74%, 32% 74%); }
+.icon-play::after { clip-path: polygon(56% 26%, 68% 26%, 68% 74%, 56% 74%); }
+.is-paused .icon-play::before { clip-path: polygon(36% 28%, 55.5% 39.5%, 55.5% 60.5%, 36% 72%); }
+.is-paused .icon-play::after { clip-path: polygon(55% 39.2%, 73.5% 50%, 73.5% 50%, 55% 60.8%); }
+/* Son : les ondes se referment et la croix apparaît */
+.icon-sound { width: 100%; height: 100%; fill: currentColor; }
+.icon-sound__wave, .icon-sound__cross { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease-out); }
+.icon-sound__cross, .is-muted .icon-sound__wave { transform: scale(0); }
+.icon-sound__cross { transform: rotate(-90deg) scale(0); }
+.is-muted .icon-sound__cross { transform: none; transition-delay: 80ms; }
+.icon-sound__wave + .icon-sound__wave { transition-delay: 60ms; }
+
+/* 8. PROJETS -------------------------------------------------- */
+.projects { position: relative; z-index: 2; }
+.project { position: relative; height: 100svh; overflow: hidden; overflow: clip; isolation: isolate; background: var(--color-bg); }   /* fond de la page derrière la vidéo, visible pendant les transitions */
+.project__link { display: block; position: absolute; inset: 0; }
+.project:first-child { box-shadow: var(--shadow-video); }
+/* Dernière vidéo : script.js la réduit au scroll, jusqu'à la largeur du showreel */
+.project--last { overflow: visible; background: none; }
+@media (hover: hover) and (min-width: 1025px) { .project--last::before { display: none; } }
+.project--last .project__link { transform-origin: 50% 100%; will-change: transform; }
+.project__shadow { position: absolute; inset: 0; box-shadow: var(--shadow-video); opacity: 0; will-change: opacity; }
+.project--last video { position: relative; }
+.project__link:focus-visible { outline-offset: -6px; }
+.project__caption { position: absolute; left: calc(var(--grid-margin) + var(--grid-inset)); bottom: var(--space-4); }
+
+/* Défilement aimanté : la vidéo se cale sur l'écran quand on s'arrête tout près.
+   « proximity » laisse libre le reste de la page (titre, About, footer). */
+@media (hover: hover) and (min-width: 1025px) { html:has(.projects, .works.is-full) { scroll-snap-type: y proximity; } }
+.project { scroll-snap-align: start; }
+@media (hover: hover) and (min-width: 1025px) { .works.is-full .work { scroll-snap-align: start; } }
+
+/* Le sommaire arrive avec la 1re vidéo, suit le scroll, puis s'arrête sur la dernière */
+.toc-track { position: absolute; inset: 0 var(--toc-right) 0 auto; z-index: 9; pointer-events: none; }
+.toc {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+}
+.toc__inner { display: flex; align-items: center; gap: var(--space-3); pointer-events: auto; transform: translateY(var(--toc-shift)); }
+.toc__item { display: flex; justify-content: flex-end; width: calc(var(--toc-bar-active) + 15px); padding-block: 10px; }
+.toc__item::after {
+  content: "";
+  width: var(--toc-bar);
+  height: var(--toc-bar-size);
+  background: currentColor;
+  border-radius: var(--radius);
+  transition: width 300ms ease, background-color 300ms ease;
+}
+.toc__item:hover::after, .toc__item:focus-visible::after { width: var(--toc-bar-hover); }
+.toc__item.is-current::after { width: var(--toc-bar-active); background: var(--color-accent); }
+.toc__work { writing-mode: vertical-rl; letter-spacing: 2px; transition: color 250ms ease, transform 250ms ease; }
+.toc__work:hover { color: var(--color-accent); transform: translateY(3px); }
+
+.preview {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.preview__box {
+  position: relative;
+  width: var(--toc-preview);
+  aspect-ratio: 16 / 9;
+  background: var(--color-screen) center / cover;
+  box-shadow: var(--toc-shadow);
+  border-radius: var(--radius);
+  overflow: hidden;
+  opacity: 0;
+  transform: translate(-105%, -105%) scale(0.5);
+  transform-origin: bottom right;
+  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+}
+.preview.is-visible .preview__box { opacity: 1; transform: translate(-105%, -105%); }
+
+/* 9. ABOUT ET FOOTER ------------------------------------------ */
+.about__row { row-gap: var(--space-4); padding-top: var(--space-6); }
+.about__text { grid-column: 1 / span 2; padding-inline: var(--grid-inset); }
+.about__text .halo > span { display: block; text-wrap: balance; }     /* une phrase par ligne, puis des lignes de même longueur */
+@media (min-width: 1400px) { .about__text .halo > span > span { white-space: nowrap; } }   /* coupe à la virgule quand il y a la place */
+/* Photo au survol du texte, en bas à droite de la souris comme le curseur */
+.photo { position: fixed; inset: 0 auto auto 0; z-index: 20; pointer-events: none; }
+.photo__box {
+  position: absolute;
+  left: var(--cursor-offset);
+  top: 3rem;
+  width: var(--photo-width);
+  aspect-ratio: 4 / 5;
+  display: grid; place-items: center;
+  background: var(--color-line);
+  color: var(--color-muted);
+  box-shadow: var(--shadow-video);                 /* le haut de la photo est de la couleur du fond */
+  border-radius: var(--radius);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 0 0;
+  transition: transform 400ms var(--ease-out), opacity 200ms;
+}
+.photo.is-above .photo__box { top: auto; bottom: 3rem; transform-origin: 0 100%; }
+.photo.is-visible .photo__box { opacity: 1; transform: none; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.footer { display: flex; flex-direction: column; min-height: 58svh; }
+.footer--full { min-height: 80svh; }
+.footer__cta { margin-block: auto; padding-block: var(--space-6); }
+.footer__links { align-items: end; row-gap: var(--space-3); padding-bottom: var(--footer-bottom); line-height: 1.6; }
+.footer__links > :first-child { padding-left: var(--grid-inset); }
+.footer__links > :nth-child(2) { grid-column: 3; }
+
+/* 10. WORK ---------------------------------------------------- */
+.page-title .title-giant { padding-left: var(--grid-inset); }
+.page-title.section { z-index: 1; }                 /* onglets devant l'ombre des vidéos */
+.page-title { padding-top: var(--section-gap); padding-bottom: var(--space-4); overflow: clip; }
+.works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: var(--space-6); overflow-x: clip; }
+.work { position: relative; }
+.work__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.work__media video { position: absolute; inset: 0; }
+/* Nom du projet : bande corail qui monte du bas de la vidéo au survol, sur toute sa largeur */
+.work__caption { position: absolute; inset: auto 0 0; overflow: hidden; pointer-events: none; }
+.work__caption h2 { font: inherit; font-weight: 500; }
+.work__tab {
+  display: flex; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-1) var(--grid-inset);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  white-space: nowrap;
+  transition: transform var(--work-tab) var(--ease-out);
+}
+@media (hover: hover) and (min-width: 1025px) {     /* tablette et téléphone : texte sous la vidéo */
+  .works:not(.is-full) .work__tab { transform: translateY(101%); }
+  .works:not(.is-full) .work a:is(:hover, :focus-visible) .work__tab { transform: none; }
 }
 
-.legal {
-  display: flex; 
-  align-items: center; 
-  color: var(--dark-to-light);
-  gap: 15px; /* Un peu plus d'espace entre les liens légaux */
-  flex-wrap: wrap; /* Permet aux liens de passer à la ligne si écran étroit */
-}
+/* Onglets collés aux vidéos : contour, ou plein quand la vue est active */
+.views { align-items: end; }
+.views .title-giant { grid-column: 1 / 3; padding-bottom: var(--space-4); }
+.page-title:has(.views) { padding-bottom: 0; }
+.tab { isolation: isolate; overflow: hidden; background: var(--color-bg); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--btn-bg); transition: color 200ms; }
+.tab::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--btn-bg); transform: translateY(100%); transition: transform var(--tab-fill) var(--ease-out); }
+.tab.is-active { color: var(--btn-text); }
+.tab.is-active::before { transform: none; }
+.tab.was-active::before { transition: none; animation: tab-empty var(--tab-fill) var(--ease-out); }   /* se vide aussi vers le haut */
+@keyframes tab-empty { from { transform: none; } to { transform: translateY(-101%); } }
 
-.legal a { 
-  font-weight: 400; 
-  color: var(--dark-to-light);
-  white-space: nowrap; /* Évite de couper "Terms of service" en deux */
-}
-
-/* Hover Effects Desktop */
-@media (hover: hover) {
-  .legal a:hover, .btn-copy:hover { 
-    text-decoration: underline; 
-    text-underline-offset: 4px; /* Plus joli */
+/* Vue plein écran : une vidéo par écran, texte posé dessus comme sur l'accueil */
+@media (hover: hover) and (min-width: 1025px) {
+  .works.is-full { grid-template-columns: 1fr; row-gap: 0; }
+  .works.is-full .work { margin-inline: calc(var(--grid-margin) * -1); }
+  .works.is-full .work__media, .works.is-full .work::before { aspect-ratio: auto; height: 100svh; }
+  /* La vidéo garde son format 16:9 et déborde : elle peut grandir sans changer de cadrage */
+  .works.is-full .work__media video {
+    --w: max(100%, 100svh * 16 / 9);
+    --h: max(100%, 100vw * 9 / 16);
+    inset: calc(50% - var(--h) / 2) auto auto calc(50% - var(--w) / 2);
+    width: var(--w); height: var(--h); max-width: none;
   }
+  .works.is-full .work__caption { left: calc(var(--grid-margin) + var(--grid-inset)); bottom: var(--space-4); overflow: visible; }
+  .works.is-full .work__tab { display: block; padding: 0; background: none; color: inherit; transition: none; }
 }
+.works .toc-track { bottom: var(--space-6); }
+.works:not(.is-full) .toc-track { display: none; }
+.works .toc__inner { animation: toc-in 600ms var(--ease-out) 300ms backwards; }
+@keyframes toc-in { from { opacity: 0; transform: translate(2rem, var(--toc-shift)); } }
+.works.is-moving { z-index: 1; }
+.works.is-moving .work__media { overflow: visible; }
 
-/* On force le conteneur légal à ne pas créer de blocs verticaux internes */
-.legal.reveal-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 15px;
-    white-space: nowrap; /* Empêche le retour à la ligne pendant l'anim */
-}
+/* 11. ÉTUDE DE CAS -------------------------------------------- */
+.case__meta { align-items: end; }
+.case__meta > :not(.btn) { padding-inline: var(--grid-inset); }
+.case__meta > div { padding-bottom: var(--space-2); }
+.case__media { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.case__text { row-gap: var(--space-5); padding-block: var(--space-6); }
+.case__text > * { padding-inline: var(--grid-inset); }          /* Problem, Idea, Craft : sous Role, Year, Type */
+.case__hook { grid-column: 1 / -1; font: 400 var(--text-lg)/var(--leading-tight) var(--font-title); letter-spacing: var(--tracking-title); }
+.case__text h2 { font: inherit; color: var(--color-muted); margin-bottom: var(--space-2); }
+.case__text div p { line-height: var(--leading-read); max-width: 58ch; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery > * { aspect-ratio: 16 / 9; height: auto; }
+.gallery > .is-wide { grid-column: 1 / -1; }
+.gallery--tall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gallery--tall > * { aspect-ratio: 9 / 16; object-fit: cover; }
+.next { padding-top: var(--space-6); }
+.gallery + .next { padding-top: calc(var(--space-6) * 2); }   /* même écart qu'après un texte */
+.next__row { align-items: end; }
+.next__row .title-lg { grid-column: 1 / -2; padding: 0 var(--grid-inset) var(--space-2); }
 
-/* On s'assure que les éléments internes ne cassent pas le flux inline */
-.legal a, 
-.legal span {
-    display: inline; 
-    color: inherit;
-    text-decoration: none;
-}
+/* Pages légales */
+.legal { padding-block: var(--space-4) var(--space-6); }
+.legal__row { padding-block: var(--space-4); }
+.legal__row > * { padding-inline: var(--grid-inset); }
+.legal__row h2 { font: inherit; color: var(--color-muted); }
+.legal__row > div { grid-column: 2 / -1; max-width: 68ch; line-height: var(--leading-read); }
+.legal__row p + p { margin-top: var(--space-3); }
+.legal mark { background: var(--color-accent); color: var(--color-ink); padding-inline: 0.25em; }
 
-/* Ajustement du wrapper injecté pour qu'il englobe tout horizontalement */
-.reveal-wrapper {
-    display: inline-flex !important;
-    align-items: center;
-    width: fit-content;
+/* 12. CONTACT ------------------------------------------------- */
+body:has(.contact) { --nav-blur-height: 100px; }     /* plus court : ne touche pas un message long */
+.contact::before { background: none !important; }    /* seulement les deux bords : rien ne traverse la phrase */
+.contact { min-height: 100svh; display: flex; flex-direction: column; overflow: clip; }
+.contact form { flex: 1; display: flex; flex-direction: column; }
+.contact__sentence { flex: 1; display: flex; flex-direction: column; padding: 0 var(--grid-inset) var(--space-3); }
+/* La première ligne est toujours à la même hauteur. Elle remonte seulement si le message est très long. */
+.contact__sentence::before { content: ""; flex: 1 0 0; min-height: 6.5rem; max-height: var(--message-top); }
+.contact__sentence p { width: 100%; font-size: var(--text-message); line-height: 1.15; text-transform: none; }
+.preview-text { color: var(--color-accent); }
+.answer { cursor: pointer; transition: color 200ms; }
+.answer:focus-visible { color: var(--color-accent); }
+@media (hover: hover) and (min-width: 1025px) { .answer:hover { color: var(--color-accent); } }
+/* Champs : le trait suit la largeur du texte (calculée par contact.js) */
+.field { position: relative; display: inline-block; max-width: 100%; letter-spacing: var(--tracking-title); }
+.field input {
+  max-width: 100%;
+  color: var(--color-accent);
+  letter-spacing: inherit;
+  line-height: inherit;
+  border-bottom: 0.05em solid var(--color-accent);
+  outline: 0;
 }
-/* ============================================================
-   RESPONSIVE (Mobile & Tablette)
-   ============================================================ */
-@media (max-width: 768px) {
-  .cta{
-    margin-top: 0;
+.field input::placeholder { color: var(--color-muted); opacity: 0.45; }
+/* Remplissage automatique : même texte, sans le fond bleu du navigateur */
+/* Chrome impose sa petite police à l'aperçu des suggestions : on le cache, et le champ affiche son propre texte (data-text) */
+.contact input:-webkit-autofill {
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--color-accent);
+  transition: background-color 99999s 99999s;       /* le fond du navigateur n'arrive jamais */
+}
+.field:has(input:-webkit-autofill)::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+.field.is-empty::after { color: var(--color-muted) !important; opacity: 0.45; }
+/* Réponse libre : passe à la ligne avec la phrase */
+.field--free, .written:not(:empty) { display: inline; }
+.written { display: inline-block; color: var(--color-accent); outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-decoration: underline 0.05em; text-underline-offset: 0.232em; text-decoration-skip-ink: none; }
+.written:empty { text-decoration: none; border-bottom: 0.05em solid var(--color-accent); }
+.written:empty::before { content: attr(data-placeholder); color: var(--color-muted); opacity: 0.45; }
+.field--free:has(:empty) { display: inline-block; }
+.ruler { position: absolute; visibility: hidden; white-space: pre; }
+.tip {                                              /* bulle d'erreur */
+  position: absolute;
+  left: 0; top: calc(100% + var(--space-2));
+  z-index: 3;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: var(--text-sm); line-height: var(--leading-text); letter-spacing: normal;
+  white-space: nowrap;
+  animation: tip-in 350ms var(--ease-out);
+}
+@keyframes tip-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+.contact__help { display: flex; justify-content: space-between; align-items: end; gap: var(--space-3); padding: 0 var(--grid-inset) var(--space-2); }
+.contact__help p { font-size: var(--text-question); line-height: 1.2; }
+#question, #sentence { outline: 0; }
+.contact__status { font-size: var(--text-choice); color: var(--color-error); }
+/* Étape et retour, avec le menu pour revenir à une étape */
+.contact__steps { position: relative; flex: none; display: flex; gap: var(--space-2); color: var(--color-muted); }
+.contact__steps button:disabled { cursor: default; }
+.contact__steps .link:disabled { pointer-events: none; }
+#back:disabled { opacity: 0.45; }
+.contact__steps ol {
+  position: absolute;
+  right: calc(var(--grid-inset) * -1); bottom: calc(100% + var(--space-2));
+  z-index: 4;
+  width: max-content; min-width: 18rem; max-width: calc(100vw - 2 * var(--grid-margin));
+  list-style: none;
+  background: var(--color-bg);
+  border: var(--grid-line) solid var(--color-line);
+}
+.contact__steps li + li { border-top: var(--grid-line) solid var(--color-line); }
+.contact__steps li button { display: grid; grid-template-columns: 1.25rem 5rem minmax(0, 1fr); gap: var(--space-2); width: 100%; padding: var(--space-2) var(--grid-inset); color: var(--color-ink); transition: background-color 150ms, color 150ms; }
+.contact__steps li span { overflow: hidden; }          /* le texte monte dans son cadre */
+.contact__steps li i { display: block; font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+.contact__steps li span:last-child { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contact__steps li span:first-child, .contact__steps li button:disabled { color: var(--color-muted); }
+.contact__steps li button:disabled { opacity: 0.5; }
+.contact__steps li [aria-current] span:last-child, .contact__steps li [aria-current] span:nth-child(2) { color: var(--color-accent); }
+.contact__steps li button:not(:disabled):focus-visible { background: var(--btn-bg); outline: 0; }
+.contact__steps li button:not(:disabled):focus-visible span { color: var(--btn-text); }
+@media (hover: hover) and (min-width: 1025px) {
+  .contact__steps li button:not(:disabled):hover { background: var(--btn-bg); }
+  .contact__steps li button:not(:disabled):hover span { color: var(--btn-text); }
+}
+/* Précisions : une case en contour avant « Send brief », comme une réponse */
+.contact__note { display: block; width: 100%; height: 100%; min-height: var(--choice-height); max-height: 12rem; field-sizing: content; padding: 0.75rem var(--grid-inset); border: 0; border-radius: 0; background: var(--color-bg); box-shadow: inset 0 0 0 1px var(--btn-bg); color: inherit; font: 400 var(--text-choice)/1.2 var(--font-text); resize: none; outline: 0; }
+.contact__note::placeholder { color: var(--color-ink); opacity: 1; }
+.contact__note:focus { box-shadow: inset 0 0 0 2px var(--btn-bg); }
+.contact__note:focus::placeholder { color: var(--color-muted); }
+.contact__options { min-height: var(--choice-height); gap: 0; }
+.contact__options .btn { align-items: flex-start; min-height: var(--choice-height); padding: 0.75rem var(--grid-inset); font-size: var(--text-choice); line-height: 1.2; }
+/* Plusieurs réponses : en contour, et le corail monte sur celle montrée dans la phrase (comme Grid / Fullscreen) */
+.contact__options .btn:not(:only-child) { isolation: isolate; overflow: hidden; background: var(--color-bg); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--btn-bg); outline: 0; transition: color 200ms; }
+.contact__options * + .btn { margin-left: -1px; width: calc(100% + 1px); padding-left: calc(var(--grid-inset) + 1px); }     /* un seul trait entre deux réponses */
+.contact__options .btn:not(:only-child)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--btn-bg); transform: translateY(100%); transition: transform var(--tab-fill) var(--ease-out); }
+.contact__options .btn.is-active:not(:only-child) { color: var(--btn-text); }
+.contact__options .btn.is-active::before { transform: none !important; }
+.contact__foot { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: baseline; padding: var(--space-3) var(--grid-inset); font-size: 1.125rem; line-height: 1.2; }
+.contact__foot > :nth-child(2) { padding-left: var(--grid-inset); }
+.contact__foot > :last-child { font-size: var(--text-sm); color: var(--color-muted); text-align: right; }
+
+/* 13. TABLETTE ET TÉLÉPHONE ----------------------------------
+   Même mise en page que sur ordinateur, mais les vidéos prennent toute la largeur, entières,
+   l'une sous l'autre, avec leur nom dessous. Ni curseur, ni effet au survol, ni lecture automatique
+   (sauf la boucle du showreel). Même condition que « compact » dans script.js. */
+@media (max-width: 1024px), (hover: none) {
+  main { overflow-x: clip; }
+  .cursor, .preview, .photo, .toc-track, .tab { display: none; }
+  .btn:not(.btn--giant, .btn--icon) { min-height: 2.75rem; padding-inline: var(--grid-inset); }   /* assez haut pour le doigt */
+  .contact__options .btn:not(.btn--giant, .btn--icon) { min-height: var(--choice-height); }
+  /* Bandes corail d'un bord à l'autre, comme la vidéo dessous. Leur texte reste aligné sur celui du dessus. */
+  .hero__intro .btn, .hero.is-ended .hero__end .btn, .case__meta .btn, .next__row .btn, .footer__cta .btn {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-inline: calc(var(--grid-margin) * -1);
+    padding-inline: calc(var(--grid-margin) + var(--grid-inset));
   }
-  footer {
-    flex-direction: column; /* On empile tout */
+  .hero__intro .row, .case__meta .btn, .next__row .btn { margin-top: 1.5rem; }
+  .next__row .title-lg { grid-column: 1 / -1; }
+  .hero__media, .case__media { width: auto; margin-inline: calc(var(--grid-margin) * -1); }
+  button.hero__media, button.case__media { width: calc(100% + 2 * var(--grid-margin)); }
+
+  /* Accueil : le titre ne reste plus derrière la première vidéo */
+  .title-track { margin-bottom: 0; }
+  .title-track::after { display: none; }
+  .title-track .section-title { position: relative; top: 0; }
+
+  /* Une vidéo, son nom, un vide, la suivante */
+  .project { height: auto; overflow: visible; background: none; }
+  .project:first-child { box-shadow: none; }
+  .project__link { position: relative; inset: auto; }
+  .project__link video { position: relative; height: auto; aspect-ratio: 16 / 9; }
+  .works { grid-template-columns: 1fr; padding-bottom: 0; }
+  .work { margin-inline: calc(var(--grid-margin) * -1); }
+  .project__caption, .work__caption { position: static; overflow: visible; padding: 0.75rem var(--grid-margin) var(--project-gap); color: var(--color-ink); }
+  .project__caption, .work__tab { display: flex; justify-content: space-between; gap: var(--space-3); }   /* nom à gauche, type à droite */
+  .work__tab { padding: 0; background: none; color: inherit; }
+  /* Le nom et le type sont posés sur les lignes : elles s'effacent juste derrière eux */
+  .project__caption > *, .work__tab > * { position: relative; }
+  .project__caption > *::before, .work__tab > *::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.5rem;
+    z-index: -1;
+    background: linear-gradient(transparent, var(--color-bg) 0.75rem calc(100% - 0.75rem), transparent);
+  }
+
+  .views .title-giant { grid-column: 1 / -1; }
+  .page-title:has(.views) { padding-bottom: 0; }
+
+  /* About : Clients passe sous le texte, dans la première colonne */
+  .about__text { grid-column: 1 / -1; }
+  .about__row { row-gap: var(--space-5); }
+  .about__row > .col-last { grid-column: 1; }
+  .about__row li { line-height: 2; }                 /* liens plus faciles à toucher */
+  .about__row li .link::after { bottom: 0.3em; }
+  .footer__links > :first-child { grid-column: 1 / 3; }
+
+  .gallery { padding-inline: 0; }
+
+  /* Contact : la ligne du bas dans une seule taille */
+  .contact__foot { font-size: var(--text-sm); }
+  .contact__steps button { padding-block: 0.625rem; margin-block: -0.625rem; }   /* plus faciles à toucher */
+  .contact__steps .link::after { bottom: calc(0.625rem - var(--link-bar-offset)); }
+
+  /* Étapes : fenêtre au centre, la page se floute derrière */
+  .contact__modal {
+    width: min(100vw - 2 * var(--grid-margin), 30rem);
+    max-width: none; max-height: calc(100dvh - 2 * var(--space-3));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-video);
+    overflow: hidden auto;
+  }
+  .contact__modal:not([open]) { display: none; }
+  .contact__modal[open] { display: block; }
+  .contact__modal::backdrop { background: rgb(255 243 236 / 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .contact__modal header { display: flex; justify-content: space-between; align-items: center; padding-left: var(--grid-inset); }
+  .contact__modal header h2 { font: inherit; font-size: var(--text-question); }
+  .contact__modal header .btn { margin: 0; padding: 0; }
+  .contact__modal ol { position: static; width: auto; min-width: 0; max-width: none; border-width: 0; }
+  .contact__modal li { border-top: var(--grid-line) solid var(--color-line); }
+  .contact__modal li button { align-items: center; min-height: 3.5rem; margin: 0; padding-block: var(--space-2); }
+  .gallery::after { inset-inline: 0; }
+}
+
+/* Petite tablette : les colonnes deviennent trop étroites pour un paragraphe ou un bouton */
+@media (max-width: 900px) {
+  .case__text > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-inline: 0; }
+  .case__text > div > * { padding-inline: var(--grid-inset); }
+  .case__text > div p { grid-column: 2 / -1; }
+  .contact__foot { grid-template-columns: 2fr auto 1fr; gap: var(--space-3); }
+  /* Contact : les réponses s'empilent dans la grille, avec des traits discrets : seule la réponse choisie est en corail */
+  .contact__options { grid-template-columns: 1fr; }
+  .contact__options > * { grid-column: 1 / -1 !important; }
+  .contact__options .btn, .contact__options * + .btn { align-items: center; width: 100%; margin: 0; padding-inline: var(--grid-inset); }
+  .contact__options * + .btn { margin-top: -1px; }
+  .contact__options .btn:not(:only-child), .contact__note { box-shadow: inset 0 0 0 1px var(--color-line); }
+  .contact__note { height: auto; min-height: 5rem; }
+}
+
+/* TÉLÉPHONE */
+@media (max-width: 560px) {
+  .hero__end p { font-size: min(1.125rem, 4.4vw); }
+  .header { padding-block: var(--space-3); }
+  .case__text > div { display: block; }
+  .case__text > div p { padding-inline: var(--grid-inset); }
+  .footer__links > * { grid-column: 1 / -1 !important; }
+  .legal__row { row-gap: var(--space-2); }
+  .legal__row > *, .legal__row > div { grid-column: 1 / -1; }
+  .gallery, .gallery--tall { grid-template-columns: 1fr; }
+
+  /* Contact : seule la phrase est grande, tout le reste est petit et tient sur une ligne */
+  .contact__help { align-items: baseline; padding-bottom: 0.875rem; }
+  .contact__foot { display: flex; justify-content: space-between; gap: var(--space-3); font-size: min(1rem, 4.2vw); }
+  .contact__foot > :last-child { font-size: inherit; }
+  .contact__foot > * { padding: 0 !important; }
+  .contact__foot .is-on::after { opacity: 0; }
+  .contact__foot .long { display: none; }              /* « Book a call » */
+  /* Un seul lien à droite : l'appel, puis la confidentialité au moment de laisser son e-mail */
+  .contact form:not([data-last]) .contact__foot > :nth-child(3), .contact form[data-last] .contact__foot > :nth-child(2) { display: none; }
+
+  /* Menu : le fond descend, puis les mots montent l'un après l'autre */
+  .brand, .burger { position: relative; z-index: 1; }
+  .burger { display: block; width: 44px; height: 44px; margin: -10px -10px -10px 0; -webkit-tap-highlight-color: transparent; }
+  .burger::before, .burger::after {
+    content: "";
+    position: absolute;
+    inset: 21px 10px auto;
+    height: 2px;
+    background: currentColor;
+    transform: translateY(var(--bar, -4px));
+    transition: transform 500ms var(--ease-reel);
+  }
+  .burger::after { --bar: 4px; }
+  .is-open .burger::before { transform: rotate(45deg); }
+  .is-open .burger::after { transform: rotate(-45deg); }
+  .nav {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    flex-direction: column;
     justify-content: center;
-    align-items: flex-start;
-    gap: 2rem; /* Espace entre les blocs */
-    text-align: left;
-    margin-top: -4rem;
-    
-    /* Marge latérale réduite pour gagner de la place sur petit écran */
-    margin-left: 1.5rem; 
-    margin-right: 1.5rem;
-    
-    /* TRES IMPORTANT : Marge en bas pour ne pas être caché par la Navbar Mobile */
-    margin-bottom: calc(120px + env(safe-area-inset-bottom)); 
+    align-items: center;
+    gap: 0;
+    background: var(--color-bg);
+    touch-action: none;                              /* la page derrière ne défile pas */
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: transform var(--menu-slide) var(--ease-reel), visibility 0s var(--menu-slide);
   }
-  /* On garde les réseaux en ligne, c'est plus clean que l'un sur l'autre */
-  .rsn {
-    flex-direction: row; 
-    justify-content: flex-start;
-    width: 100%;
-  }
+  .is-open .nav { visibility: visible; transform: none; transition-delay: 0s; }
+  .is-open > * { color: var(--color-ink) !important; }
+  .nav .link { padding-inline: 0.1em; font-size: var(--text-menu); line-height: 1.08; letter-spacing: -0.05em; text-transform: uppercase; overflow: hidden; overflow: clip; }
+  .nav .link::after { display: none; }
+  .nav .link[aria-current] { color: var(--color-accent); }
+  .nav .link > span { display: block; transform: translateY(105%); transition: transform 0s var(--menu-slide); }
+  .is-open .nav .link > span { transform: none; transition: transform 900ms calc(200ms + var(--word, 0) * var(--menu-word)) var(--ease-reel); }
+  .nav .link:nth-child(2) { --word: 1; }
+  .nav .link:nth-child(3) { --word: 2; }
+}
 
-  .legal {
-    gap: 1rem;
-    width: 100%;
-    justify-content: flex-start;
-  }
-  .legal .separator {
-      display: none !important;
-  }
+/* 14. ACCESSIBILITÉ ------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .title-track .section-title { position: relative; top: 0; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Contraste renforcé : seulement si le visiteur l'a demandé dans son système */
+@media (prefers-contrast: more) {
+  :root { --color-accent: #b23a1c; --color-muted: #4d4642; }
+}
+/* Couleurs forcées (Windows) : les icônes et les boutons restent visibles */
+@media (forced-colors: active) {
+  .icon, .icon-play, .brand__logo { forced-color-adjust: none; background-color: ButtonText; }
+  .btn { border: 1px solid ButtonText; }
 }

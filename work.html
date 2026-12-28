@@ -3,44 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#FFF3EC"> 
-    
-    <title>Motion Design Portfolio | Maxime Pommier</title>
-    <meta name="description" content="Explore motion design by Maxime Pommier: SaaS explainer concepts, UI animation and 2D/3D product films, including Ramp, Skool and Ledger.">
+    <meta name="theme-color" content="#fff3ec">
+    <title>SaaS Motion Design Portfolio | Maxime Pommier</title>
+    <meta name="description" content="Six motion design concepts by Maxime Pommier: SaaS explainer videos, 3D product films and UI animation, from Ramp to Ledger.">
     <meta name="author" content="Maxime Pommier">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    
     <link rel="canonical" href="https://www.maximepommier.fr/work.html">
-    
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Maxime Pommier">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://www.maximepommier.fr/work.html">
-    <meta property="og:title" content="Motion Design Portfolio | Maxime Pommier">
-    <meta property="og:description" content="Explore motion design by Maxime Pommier: SaaS explainer concepts, UI animation and 2D/3D product films, including Ramp, Skool and Ledger.">
-    <meta property="og:image" content="https://www.maximepommier.fr/img/logo-bg.webp">
-    
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="Motion Design Portfolio | Maxime Pommier">
-    <meta property="twitter:description" content="Explore motion design by Maxime Pommier: SaaS explainer concepts, UI animation and 2D/3D product films, including Ramp, Skool and Ledger.">
-    <meta property="twitter:image" content="https://www.maximepommier.fr/img/logo-bg.webp">
-
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
-    <link rel="dns-prefetch" href="https://unpkg.com">
-    
-    <link rel="preload" href="./css/style.css" as="style">
-    <link rel="preload" href="./fonts/HankenGrotesk-VariableFont_wght.8086ecb5807b.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./img/logo-bg.webp" as="image" fetchpriority="high">
-    
-    <link rel="stylesheet" href="./css/style.css">
-    <link rel="stylesheet" href="./css/work.css">
-    
+    <meta property="og:title" content="SaaS Motion Design Portfolio | Maxime Pommier">
+    <meta property="og:description" content="Six motion design concepts by Maxime Pommier: SaaS explainer videos, 3D product films and UI animation, from Ramp to Ledger.">
+    <meta property="og:image" content="https://www.maximepommier.fr/img/share/home.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Explain less. Convert more. Launch and explainer videos for SaaS and AI products">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SaaS Motion Design Portfolio | Maxime Pommier">
+    <meta name="twitter:description" content="Six motion design concepts by Maxime Pommier: SaaS explainer videos, 3D product films and UI animation, from Ramp to Ledger.">
+    <meta name="twitter:image" content="https://www.maximepommier.fr/img/share/home.jpg">
+    <meta name="twitter:image:alt" content="Explain less. Convert more. Launch and explainer videos for SaaS and AI products">
     <link rel="icon" href="./img/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="./img/favicon.png">
-
-    <script src="https://unpkg.com/split-type" defer></script>
-
-    <meta property="og:site_name" content="Maxime Pommier">
+    <link rel="preload" href="./fonts/HankenGrotesk-VariableFont_wght.8086ecb5807b.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Cache les textes à animer avant l'affichage. Si script.js ne répond pas, ils reviennent après 3 s. -->
+    <script>
+        (function (root) {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            root.classList.add("reveal-on");
+            setTimeout(function () { if (!("revealReady" in root.dataset)) root.classList.remove("reveal-on", "is-intro"); }, 3000);
+        })(document.documentElement);
+    </script>
+    <link rel="stylesheet" href="./css/theme.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="./js/transition.js"></script>
+    <link rel="expect" href="#page-end" blocking="render">
+    <link rel="preload" href="./project/ramp-token-management/AI-is-great.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="./project/Ledger/thumbnail.webp" as="image" fetchpriority="high">
+    <!-- Page préparée en arrière-plan dès qu'on survole son lien : le clic l'affiche presque aussitôt -->
+    <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }], "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,9 +52,45 @@
       "@id": "https://www.maximepommier.fr/#person",
       "name": "Maxime Pommier",
       "url": "https://www.maximepommier.fr/",
+      "image": "https://www.maximepommier.fr/img/maxime.webp",
       "jobTitle": "Motion Designer",
-      "description": "Explain less. Convert more. Premium motion design that clarifies complex SaaS & AI products.",
+      "description": "Maxime Pommier is a freelance motion designer making launch and explainer videos for SaaS and AI products. Explain less. Convert more.",
       "email": "motion.maxime@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "FR"
+      },
+      "knowsLanguage": [
+        "en",
+        "fr"
+      ],
+      "knowsAbout": [
+        "Motion design",
+        "SaaS launch videos",
+        "Explainer videos",
+        "UI animation",
+        "3D product animation"
+      ],
+      "makesOffer": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "SaaS launch video",
+            "serviceType": "SaaS launch video",
+            "areaServed": "Worldwide"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Explainer video",
+            "serviceType": "Explainer video",
+            "areaServed": "Worldwide"
+          }
+        }
+      ],
       "sameAs": [
         "https://www.instagram.com/motion.maxime",
         "https://www.linkedin.com/in/motion-maxime"
@@ -72,8 +110,8 @@
       "@type": "CollectionPage",
       "@id": "https://www.maximepommier.fr/work.html#webpage",
       "url": "https://www.maximepommier.fr/work.html",
-      "name": "Motion Design Portfolio | Maxime Pommier",
-      "description": "Explore motion design by Maxime Pommier: SaaS explainer concepts, UI animation and 2D/3D product films, including Ramp, Skool and Ledger.",
+      "name": "SaaS Motion Design Portfolio | Maxime Pommier",
+      "description": "Six motion design concepts by Maxime Pommier: SaaS explainer videos, 3D product films and UI animation, from Ramp to Ledger.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://www.maximepommier.fr/#website"
@@ -83,6 +121,12 @@
       },
       "mainEntity": {
         "@id": "https://www.maximepommier.fr/work.html#projects"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://www.maximepommier.fr/img/share/home.jpg",
+        "width": 1200,
+        "height": 630
       }
     },
     {
@@ -93,20 +137,20 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "url": "https://www.maximepommier.fr/skool.html",
-          "name": "Skool Motion Design Concept"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
           "url": "https://www.maximepommier.fr/ramp.html",
           "name": "Ramp AI Explainer Video Concept"
         },
         {
           "@type": "ListItem",
-          "position": 3,
+          "position": 2,
           "url": "https://www.maximepommier.fr/ledger.html",
-          "name": "Ledger 2D & 3D Motion Design Concept"
+          "name": "Ledger 3D Product Video Concept"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "url": "https://www.maximepommier.fr/skool.html",
+          "name": "Skool Animated Explainer Video Concept"
         },
         {
           "@type": "ListItem",
@@ -118,13 +162,13 @@
           "@type": "ListItem",
           "position": 5,
           "url": "https://www.maximepommier.fr/parfum.html",
-          "name": "Parfum 3D Product Animation Concept"
+          "name": "3D Perfume Product Animation Concept"
         },
         {
           "@type": "ListItem",
           "position": 6,
           "url": "https://www.maximepommier.fr/insta.html",
-          "name": "Instagram Motion Design Concept"
+          "name": "Instagram Motion Design Ad Concept"
         }
       ]
     }
@@ -132,233 +176,144 @@
 }
     </script>
 </head>
-
 <body>
-    <div class="page-transition">
-        <svg width="54" height="43" viewBox="0 0 44 33" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14.5498 18.4863C14.5498 26.4862 8.02004 33 0 33V14.5137C0 6.51378 6.52979 4.52942e-05 14.5498 0V18.4863ZM28.8027 0C36.8228 0 43.3525 6.51375 43.3525 14.5137V33C35.3326 32.9999 28.8028 26.4862 28.8027 18.4863V0ZM17.5576 0C22.1243 0.0144453 25.8213 3.71155 25.8213 8.24316C25.8213 12.7837 22.1095 16.4863 17.5576 16.4863V0Z" fill="#FFF3EC"/>
-        </svg>
-        <p>Maxime Pommier</p>
-    </div>
-    <figure class="bg-logo-container" aria-hidden="true">
-        <img src="./img/logo-bg.webp" alt="Background logo design" fetchpriority="high" loading="lazy">
-    </figure>
-
-    <header>
-        <nav>
-            <a class="logo-text" href="./index.html" aria-label="Back to Homepage">
-                <svg width="44" height="33" viewBox="0 0 44 33" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M14.5498 18.4863C14.5498 26.4862 8.02004 33 0 33V14.5137C0 6.51378 6.52979 4.52942e-05 14.5498 0V18.4863ZM28.8027 0C36.8228 0 43.3525 6.51375 43.3525 14.5137V33C35.3326 32.9999 28.8028 26.4862 28.8027 18.4863V0ZM17.5576 0C22.1243 0.0144453 25.8213 3.71155 25.8213 8.24316C25.8213 12.7837 22.1095 16.4863 17.5576 16.4863V0Z" fill="#F27557"/>
-                </svg>
-                Maxime Pommier
-            </a>
-
-            <div class="navbar">
-                <a href="./work.html" class="nav-link">Work</a>
-                <a href="./contact.html" class="contact-btn" aria-label="Contact me">
-                    <div class="btn-icon">
-                        <svg width="18" height="18" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M1.8 5.7C1.8 2.8 4.1 0.5 7 0.5C9.9 0.5 12.2 2.8 12.2 5.7C12.2 6.4 12 7.1 11.8 7.8L12.2 10.9L9.5 10.2C8.8 10.6 7.9 10.9 7 10.9M0.5 8.9C0.5 9.4 0.6 9.8 0.8 10.2L0.5 12.2L2.2 11.8C2.6 12 3.2 12.2 3.8 12.2C5.5 12.2 7 10.7 7 8.9C7 7.1 5.5 5.7 3.8 5.7C2 5.7 0.5 7.1 0.5 8.9Z" stroke="#FFF3EC" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                    <span class="btn-text">Contact</span>
-                </a>
-                <a href="#modal" class="nav-link open-modal-trigger" aria-label="Watch my Motion Resume">About</a>
-            </div>
-
-            <button class="light_dark" id="toggleBtn" aria-label="Switch to Dark Mode">
-                <div id="lottie-container"></div>
-            </button>
+    <div class="skip"><a class="btn" href="#main">Skip to content</a><button class="btn" type="button" data-still aria-pressed="false">Pause background videos</button></div>
+    <div class="nav-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <header class="header">
+        <a class="brand" data-tone="dark" href="./index.html">
+            <span class="brand__logo"></span>
+            Maxime Pommier
+        </a>
+        <!-- Téléphone seulement : ouvre le menu plein écran -->
+        <button class="burger" type="button" data-tone="dark" aria-expanded="false" aria-controls="menu" aria-label="Menu"></button>
+        <nav class="nav" id="menu" data-tone="dark" aria-label="Main">
+            <a class="link" href="./work.html" aria-current="page"><span>Work</span></a>
+            <a class="link" href="./index.html#about"><span>About</span></a>
+            <a class="link" href="./contact.html"><span>Contact</span></a>
         </nav>
     </header>
-    <div class="blur-container">
-        <div class="blur">
-            <div style="position: absolute; inset: 0px; z-index: 1; backdrop-filter: blur(0.5px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgb(0, 0, 0) 12.5%, rgb(0, 0, 0) 25%, rgba(0, 0, 0, 0) 37.5%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 2; backdrop-filter: blur(0.5625px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 12.5%, rgb(0, 0, 0) 25%, rgb(0, 0, 0) 37.5%, rgba(0, 0, 0, 0) 50%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 3; backdrop-filter: blur(1.125px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 25%, rgb(0, 0, 0) 37.5%, rgb(0, 0, 0) 50%, rgba(0, 0, 0, 0) 62.5%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 4; backdrop-filter: blur(2.25px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 37.5%, rgb(0, 0, 0) 50%, rgb(0, 0, 0) 62.5%, rgba(0, 0, 0, 0) 75%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 5; backdrop-filter: blur(4.5px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 50%, rgb(0, 0, 0) 62.5%, rgb(0, 0, 0) 75%, rgba(0, 0, 0, 0) 87.5%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 6; backdrop-filter: blur(9px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 62.5%, rgb(0, 0, 0) 75%, rgb(0, 0, 0) 87.5%, rgba(0, 0, 0, 0) 100%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 7; backdrop-filter: blur(18px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 75%, rgb(0, 0, 0) 87.5%, rgb(0, 0, 0) 100%); pointer-events: none;"></div>
-            <div style="position: absolute; inset: 0px; z-index: 8; backdrop-filter: blur(36px); mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 87.5%, rgb(0, 0, 0) 100%); pointer-events: none;"></div>
-        </div>
-    </div>
 
-    <main>
-    <section id="work-page">
-        
-        <div class="work-page-header">
-			<h1 class="work-title reveal-text">Work</h1>
-			<div class="header-toggle">
-				<button class="header-toggle-btn active reveal-text" data-view="fullscreen" aria-label="View in fullscreen">Fullscreen</button>
-				<button class="header-toggle-btn reveal-text" data-view="grid" aria-label="View in grid">Grid</button>
-			</div>
-		</div>
+    <main id="main">
+        <section class="section page-title section--fade">
+            <div class="row views">
+                <!-- data-fit : même taille que ce titre de l'accueil -->
+                <h1 class="title-giant" data-fit="Selected work" data-reveal>Work</h1>
+                <button class="btn tab is-active" type="button" data-view="grid" aria-pressed="true"><span>Grid</span></button>
+                <button class="btn tab" type="button" data-view="fullscreen" aria-pressed="false"><span>Fullscreen</span></button>
+            </div>
+        </section>
+        <section class="section works" aria-label="All projects">
+            <script>if (location.hash === "#fullscreen") document.querySelector(".works").classList.add("is-full");</script>
+            <article class="work" id="ramp">
+                <a href="./ramp.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/ramp.mp4" data-tone="dark" poster="./project/ramp-token-management/AI-is-great.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>Ramp</h2>
+                        <p>Concept project, 2026</p>
+                    </div></div>
+                </a>
+            </article>
+            <article class="work" id="ledger">
+                <a href="./ledger.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/ledger.mp4" data-tone="light" poster="./project/Ledger/thumbnail.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>Ledger</h2>
+                        <p>Concept project, 2026</p>
+                    </div></div>
+                </a>
+            </article>
+            <article class="work" id="skool">
+                <a href="./skool.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/skool.mp4" data-tone="dark" poster="./project/skool/head-guy.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>Skool</h2>
+                        <p>Concept project, 2025</p>
+                    </div></div>
+                </a>
+            </article>
+            <article class="work" id="r-d">
+                <a href="./r-d.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/r-d.mp4" data-tone="dark" poster="./project/r&amp;d/thumbnail.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>R&amp;D</h2>
+                        <p>Research, 2026</p>
+                    </div></div>
+                </a>
+            </article>
+            <article class="work" id="parfum">
+                <a href="./parfum.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/parfum.mp4" data-tone="dark" poster="./project/parfum/thumbnail.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>Parfum</h2>
+                        <p>Concept project, 2026</p>
+                    </div></div>
+                </a>
+            </article>
+            <article class="work" id="insta">
+                <a href="./insta.html">
+                    <div class="work__media" data-cursor="arrow">
+                        <video data-src="./project/web/insta.mp4" data-tone="dark" poster="./project/insta/thumbnail.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+                    </div>
+                    <div class="work__caption" data-tone="dark"><div class="work__tab">
+                        <h2>Instagram</h2>
+                        <p>Concept project, 2025</p>
+                    </div></div>
+                </a>
+            </article>
+            <!-- Sommaire, visible seulement en plein écran -->
+            <div class="toc-track">
+                <nav class="toc" aria-label="All projects">
+                    <div class="toc__inner" data-tone="dark">
+                        <div class="toc__list">
+                            <a class="toc__item" href="#ramp" aria-label="Ramp"></a>
+                            <a class="toc__item" href="#ledger" aria-label="Ledger"></a>
+                            <a class="toc__item" href="#skool" aria-label="Skool"></a>
+                            <a class="toc__item" href="#r-d" aria-label="R&amp;D"></a>
+                            <a class="toc__item" href="#parfum" aria-label="Parfum"></a>
+                            <a class="toc__item" href="#insta" aria-label="Instagram"></a>
+                        </div>
+                        <button class="toc__work" type="button" data-switch="grid">switch to grid</button>
+                    </div>
+                </nav>
+            </div>
+        </section>
+    </main>
 
-        <div class="videos-wrapper view-fullscreen" id="portfolio-container">
-            
-            <article class="video" data-flip-id="vid-1">
-                <a href="./skool.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/skool/skool-main.mp4" 
-                               muted loop playsinline 
-                               poster="./project/skool/head-guy.webp" 
-                               preload="none" title="Skool App">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt">Skool</span> <br>
-                            <span class="work-txt2">Concept project - 2025</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-             <article class="video" data-flip-id="vid-3">
-                <a href="./ramp.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/ramp-token-management/Ramp-main.mp4" 
-                               muted loop playsinline 
-                               poster="./project/ramp-token-management/AI-is-great.webp" 
-                               preload="none" title="Ramp">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt">Ramp</span> <br>
-                            <span class="work-txt2">Concept project - 2026</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-            <article class="video" data-flip-id="vid-3">
-                <a href="./ledger.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/Ledger/Ledger-nano-x.mp4" 
-                               muted loop playsinline 
-                               poster="./project/Ledger/thumbnail.webp" 
-                               preload="none" title="Parfum 3D">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt white">Ledger</span> <br>
-                            <span class="work-txt2 white">Concept project - 2026</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-            <article class="video" data-flip-id="vid-4">
-                <a href="./r-d.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/r&d/R&D-main.mp4" 
-                               muted loop playsinline 
-                               poster="./project/r&d/thumbnail.webp" 
-                               preload="none" title="Parfum 3D">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt">R&D</span> <br>
-                            <span class="work-txt2">2026</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-            <article class="video" data-flip-id="vid-5">
-                <a href="./parfum.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/parfum/parfum-main.mp4" 
-                               muted loop playsinline 
-                               poster="./project/parfum/thumbnail.webp" 
-                               preload="none" title="Parfum 3D">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt">Parfum Tear the norm</span> <br>
-                            <span class="work-txt2">Concept project - 2026</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-
-            <article class="video" data-flip-id="vid-6">
-                <a href="./insta.html" class="video-link-wrapper">
-                    <div class="video-item">
-                        <video src="./project/insta/insta-main.mp4" 
-                               muted loop playsinline 
-                               poster="./project/insta/thumbnail.webp" 
-                               preload="none" title="Instagram Redesign">
-                        </video>
-                    </div>
-                    <div class="video-overlay">
-                        <p>
-                            <span class="work-txt">Instagram</span> <br>
-                            <span class="work-txt2">Concept project - 2025</span>
-                        </p>
-                    </div>
-                </a>
-            </article>
-        </div>
-
-        <p class="cta">
-                   <span class="reveal-text">
-                       Let's see if we’re a fit
-                   </span>
-                    <a href="./contact.html" class="big-big-btn" aria-label="Contact me page">
-                        <span class="btn-txt big-txt">Contact</span>
-                        <span class="icon-btn">
-                            <svg width="23" height="23" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0.29 12.29C-0.1 12.68 -0.1 13.32 0.29 13.71C0.68 14.1 1.32 14.1 1.71 13.71L1 13L0.29 12.29ZM14 1C14 0.45 13.55 0 13 0L4 0C3.45 0 3 0.45 3 1C3 1.55 3.45 2 4 2L12 2L12 10C12 10.55 12.45 11 13 11C13.55 11 14 10.55 14 10L14 1ZM1 13L1.71 13.71L13.71 1.71L13 1L12.29 0.29L0.29 12.29L1 13Z" fill="currentColor"/></svg>  
-                        </span>
-                    </a>
-                </p>
-        
-    </section>
-</main>
-
-    <footer id="contact">
-                <div class="rsn-mail">
-                    <div class="rsn">
-                        <a class="reveal-text" href="https://www.instagram.com/motion.maxime" target="_blank" rel="noopener noreferrer" aria-label="Follow me on Instagram">Instagram</a>
-                        <a class="reveal-text" href="https://www.linkedin.com/in/motion-maxime" target="_blank" rel="noopener noreferrer" aria-label="Contact me on Linkedin">Linkedin</a>
-                    </div>
-                    <button onclick="copierEmail('motion.maxime@gmail.com')" class="btn-copy reveal-text" aria-label="Copy email to clipboard">motion.maxime@gmail.com</button></li>
-                </div>
-                <div class="legal reveal-text">
-                    <a href="./legal.html">Legal Notices</a>
-                    <span>—</span>
-                    <a href="./privacy-policy.html">Privacy Policy</a>
-                    <span class="separator">—</span>
-                    <span class=" copyright">
-                        &copy; <span id="year"></span> Maxime Pommier. All rights reserved.
-                    </span>
-                </div>
+    <footer class="section footer">
+            <div class="footer__cta">
+                <a class="btn btn--giant" href="./contact.html"><span>Let’s talk</span><span class="icon icon--arrow"></span></a>
+            </div>
+            <div class="footer__links row">
+                <div data-reveal><div class="halo">
+                    <a class="link" href="https://www.instagram.com/motion.maxime" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (opens in a new tab)</span></a> -
+                    <a class="link" href="https://www.linkedin.com/in/motion-maxime" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a><br>
+                    <button class="link is-on" type="button" data-copy="motion.maxime@gmail.com" title="Copy email address">motion.maxime@gmail.com<span class="sr-only"> (copy)</span></button>
+                </div></div>
+                <div class="inset" data-reveal><div class="halo">
+                    <a class="link" href="./legal.html">Legal notices</a> -
+                    <a class="link" href="./privacy-policy.html">Privacy policy</a>
+                </div></div>
+                <div class="inset col-last" data-reveal><div class="halo">©<span data-year>2026</span> Maxime Pommier</div></div>
+            </div>
     </footer>
-    <div id="custom-cursor" class="cursor">
-        <div class="cursor-mask">
-            <div class="cursor-icon">
-                <svg width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0.29 12.29C-0.1 12.68 -0.1 13.32 0.29 13.71C0.68 14.1 1.32 14.1 1.71 13.71L1 13L0.29 12.29ZM14 1C14 0.45 13.55 0 13 0L4 0C3.45 0 3 0.45 3 1C3 1.55 3.45 2 4 2L12 2L12 10C12 10.55 12.45 11 13 11C13.55 11 14 10.55 14 10L14 1ZM1 13L1.71 13.71L13.71 1.71L13 1L12.29 0.29L0.29 12.29L1 13Z" fill="currentColor"/>
-                </svg>  
-            </div>
-        </div>
-    </div>
-    <div id="modal">
-        <div class="modal-window">
-            <a class="modal-close" href="#about"><svg width="12" height="12" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.25 0.75L0.75 7.25M0.75 0.75L7.25 7.25" stroke="#FFF3EC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <div class="video-item custom-player">
-                <video src="./project/me-in-motion/me-in-motion-main.mp4" playsinline poster="./project/me-in-motion/thumbnail.webp"></video>
-            </div>
-        </div>
-    </div>
-   
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" defer></script>
-    <script defer src="/_vercel/insights/script.js"></script>
-    <script src="./js/config.js" defer></script>
-    <script src="./js/script.js" defer></script>
+
+    <!-- Statistiques : seulement quand la page est vraiment affichée -->
+    <script>
+        (function () {
+            var load = function () { var tag = document.createElement("script"); tag.src = "/_vercel/insights/script.js"; tag.async = true; document.head.append(tag); };
+            if (document.prerendering) document.addEventListener("prerenderingchange", load, { once: true }); else load();
+        })();
+    </script>
+    <script id="page-end" src="./js/script.js" defer></script>
 </body>
 </html>

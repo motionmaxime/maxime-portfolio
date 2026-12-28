@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://www.maximepommier.fr/'
-DESCRIPTION = 'Explain less. Convert more. Premium motion design that clarifies complex SaaS & AI products.'
+DESCRIPTION = 'Maxime Pommier is a freelance motion designer making launch and explainer videos for SaaS and AI products. Explain less. Convert more.'
 
 class Head(HTMLParser):
     def __init__(self):
@@ -45,6 +45,7 @@ for page in sorted(ROOT.glob('*.html')):
         assert asset in [str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file()], asset
     assert head.meta['description'] == head.meta['og:description'] == head.meta['twitter:description']
     title = head.meta['og:title']
+    assert len(title) <= 60 and len(head.meta['description']) <= 155, (page.name, len(title), len(head.meta['description']))
     assert title not in titles and head.meta['description'] not in descriptions, page.name
     titles.add(title)
     descriptions.add(head.meta['description'])
@@ -60,6 +61,10 @@ for page in sorted(ROOT.glob('*.html')):
     assert graph[0]['description'] == DESCRIPTION
     if page.name == 'index.html':
         assert head.meta['description'] == DESCRIPTION
+    for node in graph:
+        if node['@type'] == 'VideoObject':
+            assert all(node.get(k) for k in ['name', 'description', 'thumbnailUrl', 'uploadDate', 'duration', 'contentUrl']), page.name
+            assert (ROOT / node['contentUrl'].removeprefix(BASE)).is_file(), page.name
     urls.add(url)
 
 root = ET.parse(ROOT / 'sitemap.xml').getroot()
