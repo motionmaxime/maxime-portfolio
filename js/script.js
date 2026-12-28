@@ -340,6 +340,7 @@ function initLines() {
     const margin = parseFloat(style.getPropertyValue("--grid-margin")) * parseFloat(styles.fontSize);
     const width = section.clientWidth - margin * 2;
     const height = section.clientHeight;
+    const text = section.querySelector(".legal__row > div")?.getBoundingClientRect();   // Legal et Privacy : pas de ligne au milieu du texte
     svg.replaceChildren();
     lines.forEach((line) => line.parts.delete(section));
     for (let index = 0; index <= columns; index++) {
@@ -347,6 +348,7 @@ function initLines() {
       const snap = (value) => Math.round(value * devicePixelRatio) / devicePixelRatio;
       const left = snap(snap(margin + (index * width) / columns) - 0.5);
       const x = Math.min(Math.max(left, margin), margin + width - 1) + 0.5;
+      if (text && x > text.left + 1 && x < text.right) continue;
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       svg.append(path);
       if (!lines.has(x)) lines.set(x, { x, y: 0, offset: 0, speed: 0, target: 0, held: false, parts: new Map() });

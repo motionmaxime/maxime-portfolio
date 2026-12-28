@@ -647,6 +647,11 @@ video[poster*="head-guy"], img[src*="head-guy"], .player video[src*="skool"] { t
 
 /* Pages légales */
 .legal { padding-block: var(--space-4) var(--space-6); }
+.section:has(> .legal)::before {       /* pas de ligne au milieu : elle couperait le texte */
+  background: linear-gradient(var(--color-line), var(--color-line)) 25% 0 / var(--grid-line) 100% no-repeat,
+              linear-gradient(var(--color-line), var(--color-line)) 75% 0 / var(--grid-line) 100% no-repeat;
+}
+@media (max-width: 1280px) { .section:has(> .legal)::before { background-size: var(--grid-line) 100%, 0 0; } }   /* le texte va plus loin : seulement la ligne de gauche */
 .legal__row { padding-block: var(--space-4); }
 .legal__row > * { padding-inline: var(--grid-inset); }
 .legal__row h2 { font: inherit; color: var(--color-muted); }
@@ -874,6 +879,7 @@ body:has(.contact) { --nav-blur-height: 100px; }     /* plus court : ne touche p
   .case__text > div p { padding-inline: var(--grid-inset); }
   .footer__links > * { grid-column: 1 / -1 !important; }
   .legal__row { row-gap: var(--space-2); }
+  .section:has(> .legal)::before { background: none; }
   .legal__row > *, .legal__row > div { grid-column: 1 / -1; }
   .gallery, .gallery--tall { grid-template-columns: 1fr; }
 
