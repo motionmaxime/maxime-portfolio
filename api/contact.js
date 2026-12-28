@@ -67,15 +67,15 @@ function compose(answers) {
 
   const font = "font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;";
   const line = "border-top:1px solid #d9ccc5;";
-  const cell = (key, value) => (key === "email" ? `<a href="mailto:${escape(value)}" style="color:#13182b;text-decoration:underline;text-decoration-color:#f27557;">${escape(value)}</a>` : escape(value).replace(/\n/g, "<br>"));
+  const cell = (key, value) => (key === "email" ? `<a href="mailto:${escape(value)}" style="color:inherit;text-decoration:underline;text-decoration-color:#f27557;">${escape(value)}</a>` : escape(value).replace(/\n/g, "<br>"));
   const html = `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${escape(subject)}</title></head>
-<body style="margin:0;padding:0;background:#fff3ec;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff3ec"><tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border:1px solid #d9ccc5;${font}color:#13182b;">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>${escape(subject)}</title></head>
+<body style="margin:0;padding:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="left" style="padding:16px 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border:1px solid #d9ccc5;${font}">
 <tr><td style="padding:28px 24px;font-size:30px;line-height:1.15;letter-spacing:-0.03em;">${title}</td></tr>
 <tr><td><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;${font}font-size:16px;line-height:1.5;">
-${rows.map(([label, value, key]) => `<tr><th scope="row" align="left" valign="top" width="112" style="${line}padding:14px 12px 14px 24px;font-weight:400;color:#6f6763;">${label}</th><td valign="top" style="${line}padding:14px 24px 14px 0;word-break:break-word;">${cell(key, value)}</td></tr>`).join("\n")}
+${rows.map(([label, value, key]) => `<tr><th scope="row" align="left" valign="top" width="112" style="${line}padding:14px 12px 14px 24px;font-weight:400;color:#7d7673;">${label}</th><td valign="top" style="${line}padding:14px 24px 14px 0;word-break:break-word;">${cell(key, value)}</td></tr>`).join("\n")}
 </table></td></tr>
 <tr><td bgcolor="#f27557"><a href="mailto:${escape(answers.email)}?subject=${encodeURIComponent(project ? "Your video project" : "Your job offer")}" style="display:block;padding:18px 24px;${font}font-size:18px;color:#13182b;text-decoration:none;">Répondre à ${escape(answers.name)}</a></td></tr>
 </table></td></tr></table></body></html>`;

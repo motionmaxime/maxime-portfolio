@@ -427,7 +427,7 @@ function finish() {
   more.href = "./work.html";
   more.innerHTML = "<span>See my work</span>";
   rollText(more);
-  screen(`Thanks ${answers.name},`, "your brief is on its way.", `I’ll reply to ${answers.email} within one working day.`, [more]);
+  screen(`Thanks ${answers.name},`, "your brief is on its way.", "I’ll get back to you soon.", [more]);
   document.querySelector(".contact__steps").hidden = true;
 }
 
