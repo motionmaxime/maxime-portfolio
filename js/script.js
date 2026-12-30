@@ -575,6 +575,9 @@ function initPlayer() {
   video.muted = true;                            // sans son au départ ; le choix du visiteur est gardé ensuite
   let idleTimer;
   let isReel = false;
+  let endAt = 0;                                 // data-end : fin de l'image, le son continue après (0 = pas de réglage)
+  let tail = false;                              // la fin du son joue, le lecteur est déjà fermé
+  const visible = () => Math.min(endAt || Infinity, video.duration || 0);
   let moving = false;
   let scrubbing = false;                         // la souris tient la barre
   let position = 0;                              // temps affiché sur la barre, en secondes
@@ -604,7 +607,8 @@ function initPlayer() {
   let width = 0;
   function progress(now) {
     if (!player.open) return;
-    const total = video.duration || 0;
+    if (endAt && video.currentTime >= endAt && !video.paused && !scrubbing && !moving) finish();
+    const total = visible();
     const actual = video.currentTime;
     const elapsed = Math.min((now - last) / 1000, 0.1);
     last = now;
@@ -642,7 +646,7 @@ function initPlayer() {
   seek.addEventListener("input", () => {
     if (!video.duration) return;
     if (!scrubbing) { scrubbing = true; resume = !video.paused; video.pause(); }
-    position = Math.min((seek.value / 100) * video.duration, video.duration - 0.05);
+    position = Math.min((seek.value / 100) * visible(), visible() - 0.05);
     seekTo(video, position);
   });
   seek.addEventListener("change", () => {
@@ -671,7 +675,7 @@ function initPlayer() {
     const ready = () => {
       if (shown !== source) return;
       // Durée affichée sur le bouton : corrigée si la vidéo a changé
-      $$(`[data-video="${source.dataset.video}"] [data-duration]`).forEach((label) => setText(label, format(video.duration)));
+      $$(`[data-video="${source.dataset.video}"] [data-duration]`).forEach((label) => setText(label, format(visible())));
       if (file && Math.abs(length - video.duration) < 0.1) {
         const picture = new Image();
         picture.onload = () => {
@@ -697,14 +701,14 @@ function initPlayer() {
     if (!video.duration || moving) return;
     const box = bar.getBoundingClientRect();
     const x = Math.min(Math.max(event.clientX - box.left, 0), box.width);
-    const at = (x / box.width) * video.duration;
+    const at = (x / box.width) * visible();
     const size = thumb.offsetWidth;
     // Centrée sur la souris, sans dépasser le bord droit de l'écran
     const left = Math.min(Math.max(x - size / 2, 16 - box.left), innerWidth - 16 - size - box.left);
     thumb.style.transform = `translate3d(${left}px, 0, 0)`;
     setText($("span", thumb), format(at));
     if (sheet) {
-      const index = Math.min(Math.round(at * 2), Math.ceil(video.duration * 2) - 1);
+      const index = Math.min(Math.round(at * 2), Math.ceil(visible() * 2) - 1);
       image.style.backgroundPosition = `${((index % 10) / 9) * 100}% ${sheet > 1 ? (Math.floor(index / 10) / (sheet - 1)) * 100 : 0}%`;
     } else if (small) seekTo(small, at);
     bar.classList.add("is-hover");
@@ -784,13 +788,15 @@ function initPlayer() {
 
   /* Dès le survol du bouton, le début du film est demandé : il démarre sans attente au clic */
   function warm(source) {
-    if (moving || player.open || saveData || video.getAttribute("src") === source.dataset.video) return;
+    if (moving || player.open || tail || saveData || video.getAttribute("src") === source.dataset.video) return;
     video.preload = "metadata";
     video.src = source.dataset.video;
   }
   function open(source) {
     if (moving || player.open) return;
+    if (tail) unload();
     isReel = source.dataset.play === "reel";
+    endAt = parseFloat(source.dataset.end) || 0;
     if (video.getAttribute("src") !== source.dataset.video) video.src = source.dataset.video;
     video.preload = "auto";
     player.setAttribute("aria-label", source.dataset.title || "Video");
@@ -809,6 +815,12 @@ function initPlayer() {
   function close() {
     if (!moving) move(false);
   }
+  function unload() {
+    tail = false;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
   function stop() {
     clearTimeout(idleTimer);
     scrubbing = false;
@@ -816,9 +828,7 @@ function initPlayer() {
     bar.classList.remove("is-hover");
     image.replaceChildren();
     small = null;
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
+    if (!tail) unload();
     root.style.overflow = "";
     updateVideos();
     player.classList.remove("is-idle");
@@ -829,6 +839,7 @@ function initPlayer() {
     if (moving) return;
     if (!isReel || !hero) return close();
     moving = true;
+    tail = !video.ended && !video.paused;        // la musique se termine pendant que le bouton arrive
     const title = $(".title-track .title-giant");
     hero.classList.add("is-ended");
     title?.classList.add("is-revealed");         // animé ici, pas par initReveal
@@ -872,7 +883,7 @@ function initPlayer() {
   video.addEventListener("click", toggle);
   sound.addEventListener("click", () => { video.muted = !video.muted; });
   ["play", "pause", "volumechange"].forEach((name) => video.addEventListener(name, refresh));
-  video.addEventListener("ended", finish);
+  video.addEventListener("ended", () => { if (!tail) finish(); else if (player.open) tail = false; else unload(); });
   player.addEventListener("close", stop);
   player.addEventListener("pointermove", wake);
   player.addEventListener("keydown", (event) => {

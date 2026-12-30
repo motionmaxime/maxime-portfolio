@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://www.maximepommier.fr/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://www.maximepommier.fr/work.html</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://www.maximepommier.fr/ramp.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.maximepommier.fr/work.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.maximepommier.fr/ramp.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/ramp.jpg</video:thumbnail_loc><video:title>Ramp AI Explainer Video Concept</video:title><video:description>A 42-second SaaS explainer video concept for Ramp. Motion design that turns AI tokens, invoices and API keys into one clear product story.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/ramp.mp4</video:content_loc><video:duration>42</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/ledger.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/ledger.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/ledger.jpg</video:thumbnail_loc><video:title>Ledger 3D Product Video Concept</video:title><video:description>A cinematic 29-second product video concept for Ledger. 2D interface animation and a 3D device make security something you can feel.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/ledger.mp4</video:content_loc><video:duration>29</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/skool.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/skool.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/skool.jpg</video:thumbnail_loc><video:title>Skool Animated Explainer Video Concept</video:title><video:description>A 34-second animated explainer video concept for Skool. Playful shapes and hand-drawn characters show how a community comes together.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/skool.mp4</video:content_loc><video:duration>34</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/r-d.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/r-d.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/r-d.jpg</video:thumbnail_loc><video:title>UI Animation &amp; Motion Design R&amp;D</video:title><video:description>An experimental UI animation made with Figma and After Effects: the cursors, grids, cuts and undos behind a motion design film.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/r-d.mp4</video:content_loc><video:duration>12</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/parfum.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/parfum.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/parfum.jpg</video:thumbnail_loc><video:title>3D Perfume Product Animation Concept</video:title><video:description>A 28-second 3D product animation made in Blender for a fictional perfume: a flawless box tears open and plants grow out of it.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/parfum.mp4</video:content_loc><video:duration>28</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/insta.html</loc><lastmod>2026-12-28</lastmod>
+  <url><loc>https://www.maximepommier.fr/insta.html</loc><lastmod>2026-12-30</lastmod>
     <video:video><video:thumbnail_loc>https://www.maximepommier.fr/img/share/insta.jpg</video:thumbnail_loc><video:title>Instagram Motion Design Ad Concept</video:title><video:description>A 19-second motion design ad concept for Instagram, where flat interface elements become soft, rounded 3D layouts.</video:description><video:content_loc>https://www.maximepommier.fr/project/film/insta.mp4</video:content_loc><video:duration>19</video:duration></video:video>
   </url>
-  <url><loc>https://www.maximepommier.fr/contact.html</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://www.maximepommier.fr/legal.html</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://www.maximepommier.fr/privacy-policy.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://www.maximepommier.fr/contact.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.maximepommier.fr/legal.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://www.maximepommier.fr/privacy-policy.html</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>

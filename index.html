@@ -44,7 +44,7 @@
     <script src="./js/transition.js"></script>
     <link rel="expect" href="#page-end" blocking="render">
     <link rel="preload" href="./fonts/DMSerifDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="./project/reel/hero-loop.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="./project/reel/hero-loop.webp?v=2" as="image" fetchpriority="high">
     <!-- Page préparée en arrière-plan dès qu'on survole son lien : le clic l'affiche presque aussitôt -->
     <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }], "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
     <script type="application/ld+json">
@@ -152,25 +152,25 @@
     </header>
 
     <main id="main">
-        <!-- REEL : pour changer la vidéo, remplace data-video (2 fois) et la boucle hero-loop.mp4 -->
+        <!-- REEL : pour changer la vidéo, remplace reel.mp4, hero-loop.mp4 et .webp, puis augmente ?v=2. data-end : fin de l'image, le son continue après -->
         <section class="section section--fade hero">
             <div class="hero__intro">
                 <h1 class="hero__title" data-reveal><span class="halo"><span class="accent">Explain less. Convert more.</span> Motion design that makes complex SaaS &amp; AI products clear.</span></h1>
                 <div class="row">
-                    <button class="btn col-last" type="button" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4" data-thumbs="./project/thumbs/reel.webp#47.42">
+                    <button class="btn col-last" type="button" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4?v=2" data-thumbs="./project/thumbs/reel.webp?v=2#52.54" data-end="49.04">
                         <span>Watch reel</span>
-                        <span class="btn__side"><span data-duration>0:47</span><span class="icon icon--play"></span></span>
+                        <span class="btn__side"><span data-duration>0:49</span><span class="icon icon--play"></span></span>
                     </button>
                 </div>
             </div>
-            <button class="hero__media" type="button" data-cursor="play" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4" data-thumbs="./project/thumbs/reel.webp#47.42" aria-label="Watch reel">
-                <video data-src="./project/reel/hero-loop.mp4" data-tone="light" poster="./project/reel/hero-loop.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
+            <button class="hero__media" type="button" data-cursor="play" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4?v=2" data-thumbs="./project/thumbs/reel.webp?v=2#52.54" data-end="49.04" aria-label="Watch reel">
+                <video data-src="./project/reel/hero-loop.mp4?v=2" data-tone="light" poster="./project/reel/hero-loop.webp?v=2" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
             </button>
 
             <!-- Écran de fin du reel -->
             <div class="hero__end row">
                 <p class="text-md"><span class="halo">Got something complex to explain?</span></p>
-                <button class="link hero__replay" type="button" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4" data-thumbs="./project/thumbs/reel.webp#47.42">Replay</button>
+                <button class="link hero__replay" type="button" data-play="reel" data-title="Showreel" data-video="./project/film/reel.mp4?v=2" data-thumbs="./project/thumbs/reel.webp?v=2#52.54" data-end="49.04">Replay</button>
                 <a class="btn btn--giant" href="./contact.html"><span>Let’s talk</span><span class="icon icon--arrow"></span></a>
             </div>
         </section>
