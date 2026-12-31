@@ -719,6 +719,32 @@ function initPlayer() {
   seek.addEventListener("pointercancel", leave);
   seek.addEventListener("pointerup", (event) => { if (event.pointerType !== "mouse" || !bar.matches(":hover")) leave(); });
 
+  /* Au doigt : on peut toucher ou tirer n'importe où sur la ligne. Le champ natif ne le permet pas sur iPhone,
+     où il faut attraper son point exact. */
+  if (compact) {
+    let finger = null;
+    const drag = (event) => {
+      const box = bar.getBoundingClientRect();
+      seek.value = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1) * 100;
+      seek.dispatchEvent(new Event("input"));
+    };
+    const drop = (event) => {
+      if (event.pointerId !== finger) return;
+      finger = null;
+      seek.dispatchEvent(new Event("change"));
+      leave();
+    };
+    bar.addEventListener("pointerdown", (event) => {
+      if (finger !== null || moving || !video.duration) return;
+      event.preventDefault();
+      finger = event.pointerId;
+      bar.setPointerCapture(finger);
+      drag(event);
+    });
+    bar.addEventListener("pointermove", (event) => { if (event.pointerId === finger) drag(event); });
+    ["pointerup", "pointercancel"].forEach((name) => bar.addEventListener(name, drop));
+  }
+
   /* Position de départ : la vidéo de la page, ou null si elle est cachée */
   function origin() {
     const from = media?.getBoundingClientRect();
@@ -849,6 +875,7 @@ function initPlayer() {
     const fade = time("--reel-fade", 600);
     const duration = time("--reel-end", 1100);
     const cta = $(".hero__end .btn", hero);
+    cta.classList.add("is-still");               // la souris est peut-être déjà dessus : la flèche attend qu'elle bouge
     const options = (delay) => ({ duration, delay: fade * 0.6 + duration * delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" });
     // Un texte monte derrière un bord invisible, placé juste sous sa ligne
     const rise = (element, delay) => element?.animate({ transform: ["translateY(110%)", "none"], clipPath: ["inset(-2rem -2rem 110%)", "inset(-2rem -2rem 0%)"] }, options(delay));
@@ -870,8 +897,9 @@ function initPlayer() {
     cta.focus({ preventScroll: true });
     await Promise.all(entrances.map((animation) => animation.finished));
     entrances.forEach((animation) => animation.cancel());
+    addEventListener("pointermove", () => cta.classList.remove("is-still"), { once: true, passive: true });
   }
-  const toggle = () => (video.paused ? video.play() : video.pause());
+  const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); wake(); };   // les commandes s'affichent à chaque pause
 
   triggers.forEach((trigger) => {
     trigger.addEventListener("click", () => open(trigger));
@@ -880,7 +908,8 @@ function initPlayer() {
   $("[data-close]", player).addEventListener("click", close);
   player.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
   pause.addEventListener("click", toggle);
-  video.addEventListener("click", toggle);
+  // Toucher l'écran, vidéo ou fond autour : pause et commandes affichées. Toucher encore : lecture
+  player.addEventListener("click", (event) => { if (!moving && !event.target.closest("button, .player__bar")) toggle(); });
   sound.addEventListener("click", () => { video.muted = !video.muted; });
   ["play", "pause", "volumechange"].forEach((name) => video.addEventListener(name, refresh));
   video.addEventListener("ended", () => { if (!tail) finish(); else if (player.open) tail = false; else unload(); });

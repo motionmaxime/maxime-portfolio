@@ -214,8 +214,8 @@ video[poster*="head-guy"], img[src*="head-guy"], .player video[src*="skool"] { t
 .btn--lg .icon { font-size: 0.75em; }
 /* Grand bouton du footer, large comme toute la grille */
 .btn--giant { height: var(--cta-height); padding: 0 var(--grid-inset); font-size: var(--text-giant); letter-spacing: -0.04em; line-height: 1.2; }
-.btn--giant .icon { font-size: 0.8em; transition: transform var(--arrow-duration) var(--ease-out); }
-@media (hover: hover) and (min-width: 1025px) { .btn--giant:hover .icon { transform: translateX(calc(var(--arrow-back) * -1)); } }   /* la flèche recule */
+.btn--giant .icon { font-size: 0.8em; transition: translate var(--arrow-duration) var(--ease-out); }
+@media (hover: hover) and (min-width: 1025px) { .btn--giant:not(.is-still):hover .icon { translate: calc(var(--arrow-back) * -1) 0; } }   /* la flèche recule. « translate » et pas « transform » : sinon elle saute à la fin du reel */
 .btn--giant > :first-child { margin-left: -0.07em; }   /* bord visible du L aligné sur les textes de la colonne */
 .btn--icon { flex: none; width: var(--btn-icon-size); height: var(--btn-icon-size); padding: 0; justify-content: center; }
 .btn--icon .icon { width: 100%; height: 100%; }
@@ -339,7 +339,7 @@ video[poster*="head-guy"], img[src*="head-guy"], .player video[src*="skool"] { t
   min-height: calc(100svh - var(--end-gap) - var(--text-giant) * 0.4);
   padding-top: 7rem;
 }
-.hero__end p { grid-column: 1 / -1; grid-row: 1; padding-left: var(--grid-inset); white-space: nowrap; }
+.hero__end p { grid-column: 1 / -1; grid-row: 1; padding-inline: var(--grid-inset) 6rem; font-size: var(--text-hero); line-height: var(--leading-text); text-wrap: balance; }   /* même taille que l'accroche ; place gardée à droite pour Replay */
 .hero__end .btn { grid-column: 1 / -1; overflow: clip; }
 .hero__replay { grid-column: -2 / -1; grid-row: 1; justify-self: end; margin-right: var(--grid-inset); }
 
@@ -448,6 +448,19 @@ video[poster*="head-guy"], img[src*="head-guy"], .player video[src*="skool"] { t
 .player__image { width: 100%; aspect-ratio: 16 / 9; background: var(--color-screen) no-repeat; box-shadow: var(--player-shadow); overflow: hidden; }
 .player__image video { width: 100%; height: 100%; }
 .player__pop > span { padding: 0 var(--space-1); background: var(--btn-bg); color: var(--btn-text); }
+
+/* Au doigt : on tire la ligne elle-même (script.js), le champ invisible ne sert plus qu'au clavier */
+@media (max-width: 1024px), (hover: none) {
+  .player { touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .player__seek { touch-action: none; cursor: pointer; }
+  .player__seek input { pointer-events: none; }
+}
+/* Téléphone, dans les deux sens : les boutons au-dessus, la ligne dessous sur toute la largeur */
+@media (max-width: 560px), (hover: none) and (max-height: 500px) {
+  .player__bar { flex-wrap: wrap; row-gap: 0; bottom: var(--space-2); }
+  .player__seek { flex: 1 0 100%; height: 3rem; margin-inline: calc(var(--player-dot) / 2); }
+  .player__thumb { bottom: calc(100% + var(--btn-icon-size) + var(--space-2)); }
+}
 
 /* Croix : glisse vers le haut au survol, comme les lettres des boutons */
 .player__close { overflow: hidden; }
@@ -873,7 +886,6 @@ body:has(.contact) { --nav-blur-height: 100px; }     /* plus court : ne touche p
 
 /* TÉLÉPHONE */
 @media (max-width: 560px) {
-  .hero__end p { font-size: min(1.125rem, 4.4vw); }
   .header { padding-block: var(--space-3); }
   .case__text > div { display: block; }
   .case__text > div p { padding-inline: var(--grid-inset); }
